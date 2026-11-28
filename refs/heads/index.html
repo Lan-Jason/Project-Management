@@ -1252,6 +1252,8 @@
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
+      z-index: 4;
+      pointer-events: none;
     }
 
     .fp-count-badge {
@@ -1265,6 +1267,8 @@
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
+      z-index: 4;
+      pointer-events: none;
     }
 
     .fp-body {
@@ -2677,13 +2681,48 @@
         return proj || null;
       }
 
-      // Normalize record photos and keep two-way synchronization with bound floorplan
+      // Normalize record photos (supports string DataURLs, { dataUrl, url } objects, legacy arrays, and bound floorplan fallback)
+      function extractPhotoUrlList(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        const urls = [];
+        rawList.forEach((item) => {
+          if (typeof item === 'string' && item.trim()) {
+            urls.push(item.trim());
+          } else if (item && typeof item === 'object') {
+            const u = item.dataUrl || item.url || (typeof item.blob === 'string' ? item.blob : '');
+            if (typeof u === 'string' && u.trim()) urls.push(u.trim());
+          }
+        });
+        return urls;
+      }
+
       function getRecordPhotos(rec, stage = 'before') {
         if (!rec) return [];
         if (stage === 'after') {
-          return Array.isArray(rec.afterPhotos) ? rec.afterPhotos.filter(Boolean) : [];
+          const afterList = extractPhotoUrlList(rec.afterPhotos);
+          if (afterList.length > 0) return afterList;
+          const legacyAfter = extractPhotoUrlList(rec.afterDataUrls);
+          if (legacyAfter.length > 0) return legacyAfter;
+          if (typeof rec.afterDataUrl === 'string' && rec.afterDataUrl.trim()) return [rec.afterDataUrl.trim()];
+          return [];
         }
-        return Array.isArray(rec.beforePhotos) ? rec.beforePhotos.filter(Boolean) : [];
+
+        const beforeList = extractPhotoUrlList(rec.beforePhotos);
+        if (beforeList.length > 0) return beforeList;
+        const legacyBefore = extractPhotoUrlList(rec.beforeDataUrls);
+        if (legacyBefore.length > 0) return legacyBefore;
+        if (typeof rec.beforeDataUrl === 'string' && rec.beforeDataUrl.trim()) return [rec.beforeDataUrl.trim()];
+
+        // Dynamic fallback: if record has no direct beforePhotos array, pull from bound floorplan
+        const proj = getCurrentProject();
+        if (proj && Array.isArray(proj.floorplans)) {
+          const fp = (rec.floorplanId && proj.floorplans.find((f) => f.id === rec.floorplanId))
+            || (rec.floor && proj.floorplans.find((f) => (f.floor || '').toUpperCase() === (rec.floor || '').toUpperCase()));
+          if (fp && Array.isArray(fp.images) && fp.images.length > 0) {
+            return extractPhotoUrlList(fp.images);
+          }
+        }
+        return [];
       }
 
       function nextIssueSerialCode() {
@@ -3330,6 +3369,13 @@
           const card = document.createElement('div');
           card.className = 'fp-card';
 
+          const fpNavBtnsHtml = images.length > 1
+            ? `
+              <button type="button" class="carousel-nav-btn prev" data-act="fp-prev-img" title="上一張底圖">◀</button>
+              <button type="button" class="carousel-nav-btn next" data-act="fp-next-img" title="下一張底圖">▶</button>
+            `
+            : '';
+
           const miniStripHtml = images.length > 1
             ? `<div class="fp-mini-strip">${images.map((im, idx) => `
                 <div class="fp-mini-item ${idx === 0 ? 'active' : ''}" data-idx="${idx}" title="${im.name || `圖面 ${idx + 1}`}">
@@ -3340,9 +3386,10 @@
 
           card.innerHTML = `
             <div class="fp-thumb-wrap">
-              <img class="fp-thumb" src="${images[0]?.dataUrl || ''}" alt="${fp.name}" />
+              ${fpNavBtnsHtml}
+              <img class="fp-thumb" src="${images[0]?.dataUrl || ''}" alt="${fp.name}" title="點擊放大並可左右切換上一張/下一張" />
               <span class="fp-floor-tag">${fp.floor}</span>
-              <span class="fp-count-badge">共 ${images.length} 張圖</span>
+              <span class="fp-count-badge">${images.length > 0 ? `1 / ${images.length}（共 ${images.length} 張）` : '共 0 張圖'}</span>
             </div>
             <div class="fp-body">
               <div class="fp-title">${fp.name}</div>
@@ -3361,16 +3408,51 @@
 
           const mainThumbEl = card.querySelector('.fp-thumb');
           const activeLabelEl = card.querySelector('.fp-active-label');
+          const countBadgeEl = card.querySelector('.fp-count-badge');
+          const miniEls = card.querySelectorAll('.fp-mini-item');
 
-          card.querySelectorAll('.fp-mini-item').forEach((miniEl) => {
-            miniEl.addEventListener('click', () => {
-              const idx = parseInt(miniEl.dataset.idx, 10) || 0;
-              currentIdx = idx;
-              mainThumbEl.src = images[idx]?.dataUrl || '';
-              if (activeLabelEl) activeLabelEl.textContent = images[idx]?.name || fp.name;
-              card.querySelectorAll('.fp-mini-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+          const setFpSlide = (newIdx) => {
+            if (images.length === 0) return;
+            currentIdx = ((newIdx % images.length) + images.length) % images.length;
+            mainThumbEl.src = images[currentIdx]?.dataUrl || '';
+            if (activeLabelEl) activeLabelEl.textContent = images[currentIdx]?.name || fp.name;
+            if (countBadgeEl) countBadgeEl.textContent = `${currentIdx + 1} / ${images.length}（共 ${images.length} 張）`;
+            miniEls.forEach((el, i) => el.classList.toggle('active', i === currentIdx));
+            const activeMini = miniEls[currentIdx];
+            if (activeMini && typeof activeMini.scrollIntoView === 'function') {
+              activeMini.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            }
+          };
+
+          card.querySelector('[data-act="fp-prev-img"]')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setFpSlide(currentIdx - 1);
+          });
+          card.querySelector('[data-act="fp-next-img"]')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setFpSlide(currentIdx + 1);
+          });
+
+          miniEls.forEach((miniEl) => {
+            miniEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              setFpSlide(parseInt(miniEl.dataset.idx, 10) || 0);
             });
           });
+
+          let fpTouchStartX = 0;
+          const fpWrapEl = card.querySelector('.fp-thumb-wrap');
+          if (fpWrapEl && images.length > 1) {
+            fpWrapEl.addEventListener('touchstart', (e) => {
+              if (e.touches.length === 1) fpTouchStartX = e.touches[0].clientX;
+            }, { passive: true });
+            fpWrapEl.addEventListener('touchend', (e) => {
+              if (e.changedTouches.length === 1) {
+                const dx = e.changedTouches[0].clientX - fpTouchStartX;
+                if (Math.abs(dx) > 36) setFpSlide(currentIdx + (dx < 0 ? 1 : -1));
+              }
+            }, { passive: true });
+          }
 
           mainThumbEl.addEventListener('click', () => {
             if (images.length === 0) return;
@@ -3523,7 +3605,7 @@
           const thumbEls = card.querySelectorAll('.card-carousel-thumb');
 
           const setCardSlide = (newIdx) => {
-            currentPhotoIdx = (newIdx + cardGallery.length) % cardGallery.length;
+            currentPhotoIdx = ((newIdx % cardGallery.length) + cardGallery.length) % cardGallery.length;
             const cur = cardGallery[currentPhotoIdx];
             if (mainImgEl) mainImgEl.src = cur.url;
             if (tagEl) {
@@ -3532,6 +3614,10 @@
             }
             if (counterEl) counterEl.textContent = `${currentPhotoIdx + 1} / ${cardGallery.length}`;
             thumbEls.forEach((el, i) => el.classList.toggle('active', i === currentPhotoIdx));
+            const activeThumb = thumbEls[currentPhotoIdx];
+            if (activeThumb && typeof activeThumb.scrollIntoView === 'function') {
+              activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            }
           };
 
           card.querySelector('[data-act="card-prev-img"]')?.addEventListener('click', (e) => {
@@ -3548,6 +3634,19 @@
               setCardSlide(parseInt(th.dataset.idx, 10) || 0);
             });
           });
+          let cardTouchStartX = 0;
+          const stageEl = card.querySelector('.card-carousel-stage');
+          if (stageEl && cardGallery.length > 1) {
+            stageEl.addEventListener('touchstart', (e) => {
+              if (e.touches.length === 1) cardTouchStartX = e.touches[0].clientX;
+            }, { passive: true });
+            stageEl.addEventListener('touchend', (e) => {
+              if (e.changedTouches.length === 1) {
+                const dx = e.changedTouches[0].clientX - cardTouchStartX;
+                if (Math.abs(dx) > 36) setCardSlide(currentPhotoIdx + (dx < 0 ? 1 : -1));
+              }
+            }, { passive: true });
+          }
           mainImgEl?.addEventListener('click', () => {
             openLightboxGallery(cardGallery, currentPhotoIdx);
           });
@@ -4388,16 +4487,15 @@
 
       /* ==================== 12. Event Listeners & Real-Time Auto-Save Binding ==================== */
       function bindEvents() {
-        // Prevent Mobile Double-Tap to Zoom
+        // Prevent Mobile Double-Tap to Zoom (without firing duplicate synthetic clicks on interactive buttons)
         let lastTouchEnd = 0;
         document.addEventListener('touchend', (e) => {
           const now = Date.now();
-          if (now - lastTouchEnd <= 320 && e.touches.length === 0) {
+          if (now - lastTouchEnd <= 300 && e.touches.length === 0) {
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-            if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+            const isCarouselCtrl = e.target && e.target.closest('.carousel-nav-btn, .lightbox-nav-btn, .card-carousel-thumb, .fp-mini-item');
+            if (!isCarouselCtrl && tag !== 'input' && tag !== 'textarea' && tag !== 'select' && tag !== 'button') {
               e.preventDefault();
-              const clickable = e.target.closest('button, a, .cal-cell, .photo-box, .fp-thumb, .phrase-chip, label');
-              if (clickable) clickable.click();
             }
           }
           lastTouchEnd = now;
@@ -4763,16 +4861,16 @@
             fpObj = proj.floorplans.find((f) => (f.floor || '').toUpperCase() === floor.toUpperCase()) || null;
           }
 
-          // Method 1 Append/Merge Sync between Record and Floorplan Library
+          // Method 1 Append/Merge Sync: Only sync to Floorplan Library when a record explicitly binds a floorplan (or already had one)
           const isEditingExisting = Boolean(d.editingRecordId);
+          const shouldSyncFloorplan = Boolean(d.floorplanId && fpObj);
           const prevFpImgs = fpObj && Array.isArray(fpObj.images) ? fpObj.images : [];
-          let finalFpImgs = [];
+          let finalFpImgs = [...prevFpImgs];
 
-          if (!isEditingExisting) {
-            finalFpImgs = [...prevFpImgs];
+          if (shouldSyncFloorplan) {
             d.beforePhotos.forEach((dataUrl) => {
               if (!finalFpImgs.some((im) => im.dataUrl === dataUrl)) {
-                const baseTitle = fpObj ? fpObj.name : `${floor} 平面圖`;
+                const baseTitle = fpObj.name || `${floor} 平面圖`;
                 finalFpImgs.push({
                   id: genId('fpimg'),
                   name: `${baseTitle} (${finalFpImgs.length + 1})`,
@@ -4782,41 +4880,16 @@
                 });
               }
             });
-          } else {
-            const baseTitle = fpObj ? fpObj.name : `${floor} 平面圖`;
-            finalFpImgs = d.beforePhotos.map((dataUrl, idx) => {
-              const matched = prevFpImgs.find((im) => im.dataUrl === dataUrl);
-              return matched || {
-                id: genId('fpimg'),
-                name: `${baseTitle} (${idx + 1})`,
-                dataUrl,
-                width: 1200,
-                height: 820
-              };
-            });
+            fpObj.floor = floor;
+            fpObj.images = finalFpImgs;
           }
 
-          let syncedFpId = fpObj ? fpObj.id : (finalFpImgs.length > 0 ? genId('fp') : '');
-          let syncedFpName = fpObj ? fpObj.name : `${floor} 平面圖`;
-
-          if (syncedFpId) {
-            if (fpObj) {
-              fpObj.floor = floor;
-              fpObj.images = finalFpImgs;
-            } else {
-              proj.floorplans.push({
-                id: syncedFpId,
-                floor,
-                name: syncedFpName,
-                images: finalFpImgs,
-                createdAt: Date.now()
-              });
-            }
-          }
+          const syncedFpId = shouldSyncFloorplan ? fpObj.id : '';
+          const syncedFpName = shouldSyncFloorplan ? fpObj.name : (d.floorplanId ? `${floor} 平面圖` : '未綁定底圖（獨立現場相片）');
 
           const recordPhotos = d.beforePhotos.length > 0
             ? [...d.beforePhotos]
-            : finalFpImgs.map((im) => im.dataUrl).filter(Boolean);
+            : (shouldSyncFloorplan ? finalFpImgs.map((im) => im.dataUrl).filter(Boolean) : []);
 
           const recObj = {
             id: d.editingRecordId || genId('rec'),
@@ -4843,15 +4916,18 @@
           if (existIdx >= 0) proj.records[existIdx] = recObj;
           else proj.records.unshift(recObj);
 
-          // Synchronize other records bound to the same floorplan when photos are updated
+          // Append new floorplan images to other records that explicitly bound the same floorplanId (without overwriting their own extra photos!)
           if (syncedFpId && finalFpImgs.length > 0) {
             const allFpDataUrls = finalFpImgs.map((im) => im.dataUrl).filter(Boolean);
             proj.records.forEach((other) => {
-              if (other.id !== recObj.id && (other.floorplanId === syncedFpId || (other.floor || '').toUpperCase() === floor.toUpperCase())) {
-                other.floorplanId = syncedFpId;
+              if (other.id !== recObj.id && other.floorplanId === syncedFpId) {
                 other.floorplanName = syncedFpName;
                 other.floor = floor;
-                other.beforePhotos = [...allFpDataUrls];
+                const existingUrls = extractPhotoUrlList(other.beforePhotos);
+                allFpDataUrls.forEach((u) => {
+                  if (!existingUrls.includes(u)) existingUrls.push(u);
+                });
+                other.beforePhotos = existingUrls;
               }
             });
           }
@@ -4939,14 +5015,17 @@
             });
           }
 
-          // Two-way sync: propagate updated floorplan photos to all bound records
+          // Two-way sync: append updated floorplan photos to records explicitly bound to this floorplan without wiping their own photos
           const syncedDataUrls = finalImages.map((im) => im.dataUrl).filter(Boolean);
           proj.records.forEach((rec) => {
-            if (rec.floorplanId === fpId || (rec.floor || '').toUpperCase() === floor.toUpperCase()) {
-              rec.floorplanId = fpId;
+            if (rec.floorplanId === fpId) {
               rec.floorplanName = fpName;
               rec.floor = floor;
-              rec.beforePhotos = [...syncedDataUrls];
+              const existingUrls = extractPhotoUrlList(rec.beforePhotos);
+              syncedDataUrls.forEach((u) => {
+                if (!existingUrls.includes(u)) existingUrls.push(u);
+              });
+              rec.beforePhotos = existingUrls;
             }
           });
 
