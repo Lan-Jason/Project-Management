@@ -424,14 +424,52 @@
       align-items: start;
     }
 
-    @media (min-width: 1024px) {
-      .workspace-grid {
-        grid-template-columns: 490px minmax(0, 1fr);
+    @media (min-width: 680px) {
+      body.is-landscape .workspace-grid {
+        grid-template-columns: minmax(310px, 42%) minmax(0, 1fr);
       }
     }
 
-    body.is-landscape .workspace-grid {
-      grid-template-columns: 430px minmax(0, 1fr);
+    @media (min-width: 1024px) {
+      .workspace-grid,
+      body.is-landscape .workspace-grid {
+        grid-template-columns: 470px minmax(0, 1fr);
+      }
+    }
+
+    /* Compact Vertical Space on Landscape Mobile Phones (Prevent Topbar/Modals Overlapping) */
+    @media (max-height: 540px) and (orientation: landscape) {
+      .topbar {
+        padding: 4px 10px;
+        gap: 6px;
+      }
+      .workspace-container {
+        padding: 8px 10px 20px;
+        gap: 8px;
+      }
+      .project-strip {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .cal-cell {
+        min-height: 54px;
+      }
+      .modal-backdrop {
+        padding: 6px;
+      }
+      .modal-card {
+        max-height: 95dvh;
+      }
+      .modal-header {
+        padding: 7px 12px;
+      }
+      .modal-body {
+        padding: 8px 12px;
+        gap: 7px;
+      }
+      .modal-footer {
+        padding: 6px 12px;
+      }
     }
 
     .left-column, .right-column {
@@ -657,26 +695,242 @@
       }
     }
 
-    .phrase-chips {
+    .phrase-groups-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      flex-direction: column;
+      gap: 8px;
       margin-top: 4px;
     }
 
-    .phrase-chip {
-      padding: 2px 8px;
-      border-radius: 999px;
+    .phrase-group-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+
+    .phrase-group-tab {
+      padding: 3px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
       background: var(--bg-panel-2);
       border: 1px solid var(--border-light);
       color: var(--text-sub);
-      font-size: 11px;
-      font-weight: 600;
+    }
+
+    .phrase-group-tab.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+
+    .phrase-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+      align-items: center;
+    }
+
+    .phrase-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    .phrase-chip-wrap:hover {
+      border-color: var(--accent-bright);
+    }
+
+    .phrase-chip {
+      padding: 3px 9px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 0;
     }
 
     .phrase-chip:hover {
-      border-color: var(--accent-bright);
       color: var(--accent-bright);
+    }
+
+    .phrase-chip-del {
+      padding: 2px 6px 2px 3px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+    }
+
+    .phrase-chip-del:hover {
+      color: var(--danger-bright);
+      background: rgba(225, 29, 72, 0.14);
+    }
+
+    /* Card In-Place Photo Carousel & Strip */
+    .card-carousel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-carousel-stage {
+      position: relative;
+      height: 195px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-carousel-main-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: pointer;
+      display: block;
+    }
+
+    .carousel-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 0;
+      z-index: 5;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .carousel-nav-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+    }
+
+    .carousel-nav-btn.prev {
+      left: 8px;
+    }
+
+    .carousel-nav-btn.next {
+      right: 8px;
+    }
+
+    .carousel-counter-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .card-carousel-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    .card-carousel-thumb {
+      width: 48px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-light);
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+      background: #020617;
+      opacity: 0.72;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card-carousel-thumb.active {
+      opacity: 1;
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 1px var(--accent-bright);
+    }
+
+    .card-carousel-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Lightbox Prev / Next Navigation & Thumbnail Strip */
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: min(260px, 50dvh);
+      max-height: 68dvh;
+      background: #020617;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lightbox-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 0;
+      z-index: 10;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-nav-btn:hover {
+      background: var(--accent);
+    }
+
+    .lightbox-nav-btn.prev {
+      left: 12px;
+    }
+
+    .lightbox-nav-btn.next {
+      right: 12px;
     }
 
     /* Photo Thumbnail Grid inside Form & Floorplan Manager */
@@ -922,6 +1176,12 @@
       font-weight: 800;
       background: rgba(15, 23, 42, 0.88);
       color: #ffffff;
+      z-index: 4;
+      max-width: calc(100% - 76px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
     }
     .photo-box-tag.before {
       background: rgba(225, 29, 72, 0.9);
@@ -1102,27 +1362,161 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 8px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     .rpt-title { font-size: 20px; font-weight: 800; margin: 0 0 4px 0; color: #0f172a; }
     .rpt-subtitle { font-size: 12.5px; color: #475569; margin: 0; }
-    .rpt-summary-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 12.5px; }
+    .rpt-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
     .rpt-summary-table th, .rpt-summary-table td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
     .rpt-summary-table th { background: #f1f5f9; font-weight: 700; width: 18%; }
-    .rpt-section-title { font-size: 15px; font-weight: 800; color: #0f172a; background: #e2e8f0; padding: 6px 10px; border-left: 4px solid #0284c7; margin: 18px 0 10px 0; }
-    .rpt-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; background: #ffffff; }
-    .rpt-card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+    .rpt-section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-left: 4px solid #0284c7;
+      margin: 16px 0 8px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .rpt-section-lead-group {
+      display: block;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-card {
+      display: block;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      background: #ffffff;
+    }
+    .rpt-card.page-per-record {
+      page-break-before: always;
+      break-before: page;
+    }
+    .rpt-card.first-in-report.page-per-record {
+      page-break-before: auto;
+      break-before: auto;
+    }
+    .rpt-keep-together {
+      display: block;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
     .rpt-tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; border: 1px solid #94a3b8; }
     .rpt-tag.open { background: #fef2f2; color: #b91c1c; border-color: #f87171; }
     .rpt-tag.closed { background: #f0fdf4; color: #15803d; border-color: #4ade80; }
     .rpt-tag.prog { background: #f0f9ff; color: #0369a1; border-color: #38bdf8; }
-    .rpt-progress-body { display: grid; grid-template-columns: 1fr 220px; gap: 12px; align-items: start; }
-    .rpt-multi-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
-    .rpt-issue-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .rpt-img-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; background: #f8fafc; }
-    .rpt-img-box img { max-width: 100%; max-height: 175px; object-fit: contain; display: block; margin: 0 auto; }
+    .rpt-progress-body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-progress-text {
+      flex: 1;
+      min-width: 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .rpt-progress-single-photo {
+      width: 220px;
+      flex-shrink: 0;
+    }
+    .rpt-multi-photos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .rpt-multi-photos .rpt-img-box {
+      width: calc(50% - 4px);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-issue-photos {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-issue-col {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 6px;
+      background: #f8fafc;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-issue-col-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .rpt-issue-col-grid img {
+      max-width: 100%;
+      max-height: 150px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .rpt-issue-col-grid.multi img {
+      width: calc(50% - 3px);
+      max-height: 125px;
+    }
+    .rpt-img-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 4px;
+      text-align: center;
+      background: #f8fafc;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-img-box img { max-width: 100%; max-height: 150px; object-fit: contain; display: block; margin: 0 auto; }
+    .rpt-card.page-per-record .rpt-img-box img,
+    .rpt-card.page-per-record .rpt-issue-col-grid img {
+      max-height: 215px;
+    }
     .rpt-img-cap { font-size: 11px; color: #475569; margin-top: 4px; font-weight: 600; }
-    .rpt-sign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; page-break-inside: avoid; break-inside: avoid; }
-    .rpt-sign-box { border: 1px solid #94a3b8; height: 72px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #334155; }
+    .rpt-sign-grid { display: flex; gap: 12px; margin-top: 20px; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-sign-box { flex: 1; border: 1px solid #94a3b8; height: 70px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #334155; }
 
     /* ==================== 12. Modals & Lightbox ==================== */
     .modal-backdrop {
@@ -1237,6 +1631,8 @@
         <select id="projectSelect" class="pm-select project-select-top" title="切換工程專案"></select>
         <button id="btnNewProject" class="btn-primary btn-sm" title="建立新專案">＋新專案</button>
         <button id="btnDeleteProject" class="btn-danger btn-sm" title="刪除目前專案">刪除專案</button>
+        <button type="button" id="btnTopAddProgress" class="btn-primary btn-sm" title="跳出對話框新增施工進度">🔵 ＋增加施工進度</button>
+        <button type="button" id="btnTopAddIssue" class="btn-danger btn-sm" style="background:#e11d48;color:#fff;border-color:#fb7185;" title="跳出對話框新增問題／缺失紀錄">🔴 ＋問題／缺失紀錄</button>
         <span id="autoSaveBadge" class="autosave-pill" title="所有文字與照片皆即時自動寫入單一資料庫，刷新網頁絕不遺失">
           <span class="autosave-dot"></span>
           <span id="autoSaveText">單一資料庫已即時存檔</span>
@@ -1355,138 +1751,14 @@
                   <div id="floorFilterChips" style="display:flex;gap:5px;flex-wrap:wrap;flex:1;"></div>
                   <button type="button" id="btnQuickOpenFpModal" class="btn-secondary btn-xs" title="匯入或管理樓層 CAD 底圖">＋匯入底圖</button>
                 </div>
-              </div>
-            </div>
 
-            <!-- 2. Inline Quick Add / Edit Record Panel (Auto-Saves Draft on Every Keystroke & Photo Selection) -->
-            <div id="inlineEditorPanel" class="panel-card inline-editor-card">
-              <div class="panel-header">
-                <h2 class="panel-title">
-                  <span id="editorModeTitle">⚡ 新增紀錄（草稿即時自動保護）</span>
-                </h2>
-                <button type="button" id="btnResetDraft" class="btn-secondary btn-xs">清空重填</button>
-              </div>
-              <div class="panel-body">
-                <!-- Category Switch: Progress vs Issue -->
-                <div class="type-toggle-group">
-                  <button type="button" id="btnTypeProgress" class="type-toggle-btn active-prog">🔵 施工進度紀錄</button>
-                  <button type="button" id="btnTypeIssue" class="type-toggle-btn">🔴 問題／缺失紀錄</button>
-                </div>
-
-                <div class="form-row-2">
-                  <div class="field-group">
-                    <label class="field-label">紀錄日期 *</label>
-                    <input type="date" id="recDateInput" class="pm-input" />
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label">工種分類 *</label>
-                    <select id="recTradeSelect" class="pm-select">
-                      <option value="基礎燈具安裝">基礎燈具安裝</option>
-                      <option value="進口燈具安裝">進口燈具安裝</option>
-                      <option value="水電工程">水電工程</option>
-                      <option value="木作工程">木作工程</option>
-                      <option value="泥作工程">泥作工程</option>
-                      <option value="油漆工程">油漆工程</option>
-                      <option value="空調工程">空調工程</option>
-                      <option value="輕隔間/天花">輕隔間/天花</option>
-                      <option value="門窗鐵件">門窗鐵件</option>
-                      <option value="弱電消防">弱電消防</option>
-                      <option value="其他工種">其他工種</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-row-2">
-                  <div class="field-group">
-                    <label class="field-label">綁定樓層 CAD 底圖（選擇後自動帶入底圖）</label>
-                    <select id="recFloorplanSelect" class="pm-select"></select>
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label">樓層 / 區域標籤 *</label>
-                    <input type="text" id="recFloorInput" class="pm-input" placeholder="例如：1F、2F、B1" />
-                  </div>
-                </div>
-
-                <!-- Progress Specific Fields -->
-                <div id="progressFieldsBox" class="form-row-2">
-                  <div class="field-group">
-                    <label class="field-label">施作工項摘要 *</label>
-                    <input type="text" id="recSummaryInput" class="pm-input" placeholder="例如：1F 基礎燈具迴路架設" />
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label">進度狀態</label>
-                    <select id="recProgressStatusSelect" class="pm-select">
-                      <option value="施作中">施作中</option>
-                      <option value="階段完成">階段完成</option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Issue Specific Fields -->
-                <div id="issueFieldsBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-                  <div class="form-row-2">
-                    <div class="field-group">
-                      <label class="field-label">缺失編號（自動流水號）</label>
-                      <input type="text" id="recIssueCodeInput" class="pm-input" placeholder="#001" />
-                    </div>
-                    <div class="field-group">
-                      <label class="field-label">責任工班 / 廠商</label>
-                      <input type="text" id="recAssigneeInput" class="pm-input" placeholder="例如：宏達水電工班" />
-                    </div>
-                  </div>
-                  <div class="form-row-2">
-                    <div class="field-group">
-                      <label class="field-label">嚴重度</label>
-                      <select id="recSeveritySelect" class="pm-select">
-                        <option value="一般">一般</option>
-                        <option value="緊急">緊急</option>
-                      </select>
-                    </div>
-                    <div class="field-group">
-                      <label class="field-label">缺失狀態</label>
-                      <select id="recIssueStatusSelect" class="pm-select">
-                        <option value="待處理">待處理</option>
-                        <option value="已結案">已結案</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Note & Quick Phrases -->
-                <div class="field-group">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <label class="field-label">現場說明與備註（點選下方常用詞快速帶入）</label>
-                    <button type="button" id="btnClearNote" class="btn-secondary btn-xs">清除文字</button>
-                  </div>
-                  <textarea id="recNoteInput" class="pm-textarea" rows="2" placeholder="輸入施工部位、缺失原因或改善紀錄..."></textarea>
-                  <div id="recPhraseChips" class="phrase-chips"></div>
-                </div>
-
-                <!-- Multi-Photo Upload Area (Default Empty for New Records, Auto-Saved to Unified DB Draft) -->
-                <div class="form-row-2">
-                  <div class="field-group">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                      <label class="field-label" id="lblBeforePhoto">進度相片 / 改善前相片 (可複選)</label>
-                      <span id="beforePhotoStateText" style="font-size:11px;font-weight:700;color:var(--accent-bright);">已選 0 張</span>
-                    </div>
-                    <input type="file" id="recBeforeFileInput" accept="image/*" multiple class="pm-input" />
-                    <div id="beforePhotoPreviewGrid" class="thumb-grid"></div>
-                  </div>
-
-                  <div class="field-group hidden" id="afterPhotoGroup">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                      <label class="field-label">複驗改善後相片 (After，可複選)</label>
-                      <span id="afterPhotoStateText" style="font-size:11px;font-weight:700;color:var(--success-bright);">已選 0 張</span>
-                    </div>
-                    <input type="file" id="recAfterFileInput" accept="image/*" multiple class="pm-input" />
-                    <div id="afterPhotoPreviewGrid" class="thumb-grid"></div>
-                  </div>
-                </div>
-
-                <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px;">
-                  <button type="button" id="btnCancelEditRecord" class="btn-secondary hidden">取消編輯</button>
-                  <button type="button" id="btnSaveRecord" class="btn-primary" style="width:100%;padding:9px;">
-                    💾 儲存寫入專案紀錄（並同步更新樓層底圖庫）
+                <!-- Quick Action Trigger Buttons for Record Dialog Modal -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+                  <button type="button" id="btnCalAddProgress" class="btn-primary" style="padding:9px 10px;font-size:13px;">
+                    🔵 ＋增加施工進度
+                  </button>
+                  <button type="button" id="btnCalAddIssue" class="btn-danger" style="background:#e11d48;color:#ffffff;border-color:#fb7185;padding:9px 10px;font-size:13px;">
+                    🔴 ＋問題／缺失紀錄
                   </button>
                 </div>
               </div>
@@ -1502,6 +1774,8 @@
               <div class="panel-header">
                 <h2 class="panel-title" id="rightZoneTitle">📋 全部紀錄總覽</h2>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" id="btnZoneAddProgress" class="btn-primary btn-xs">🔵 ＋增加施工進度</button>
+                  <button type="button" id="btnZoneAddIssue" class="btn-danger btn-xs" style="background:#e11d48;color:#fff;border-color:#fb7185;">🔴 ＋問題／缺失紀錄</button>
                   <label id="issueOnlyOpenWrap" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--danger-bright);cursor:pointer;">
                     <input type="checkbox" id="filterOnlyOpen" />
                     <span>僅顯示待處理缺失</span>
@@ -1509,7 +1783,7 @@
                   <select id="filterTrade" class="pm-select" style="width:auto;padding:4px 8px;font-size:12px;">
                     <option value="ALL">所有工種</option>
                   </select>
-                  <input type="text" id="filterKeyword" class="pm-input" style="width:165px;padding:4px 8px;font-size:12px;" placeholder="搜尋樓層、工項、備註..." />
+                  <input type="text" id="filterKeyword" class="pm-input" style="flex:1 1 135px;min-width:115px;max-width:210px;padding:4px 8px;font-size:12px;" placeholder="搜尋樓層、工項、備註..." />
                 </div>
               </div>
 
@@ -1565,6 +1839,13 @@
                     <option value="all">全部缺失（含待處理與已結案對照）</option>
                     <option value="open">僅列出待處理缺失</option>
                     <option value="closed">僅列出已結案缺失</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">A4 列印分頁防斷頁模式</label>
+                  <select id="rptPageBreakMode" class="pm-select">
+                    <option value="compact" selected>🛡️ 模式 A：自動緊湊防斷頁（標題與照片強制同頁）</option>
+                    <option value="single">📄 模式 B：一筆紀錄獨立一頁 A4（大圖清晰不跨頁）</option>
                   </select>
                 </div>
               </div>
@@ -1675,15 +1956,184 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: 大圖檢視器 ==================== -->
-  <div id="lightboxModal" class="modal-backdrop hidden no-print">
-    <div class="modal-card" style="max-width:920px;">
+  <!-- ==================== MODAL 3: 新增 / 編輯「施工進度」或「問題／缺失紀錄」對話框 ==================== -->
+  <div id="recordModal" class="modal-backdrop hidden no-print">
+    <div class="modal-card" style="max-width:680px;">
       <div class="modal-header">
-        <h3 id="lightboxTitle" class="modal-title">影像檢視</h3>
+        <h3 id="editorModeTitle" class="modal-title">⚡ 新增施工進度紀錄</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="btnResetDraft" class="btn-secondary btn-xs" title="清空目前對話框內容">清空重填</button>
+          <button type="button" id="btnCloseRecordModal" class="btn-secondary btn-xs">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <!-- Category Switch: Progress vs Issue -->
+        <div class="type-toggle-group">
+          <button type="button" id="btnTypeProgress" class="type-toggle-btn active-prog">🔵 施工進度紀錄</button>
+          <button type="button" id="btnTypeIssue" class="type-toggle-btn">🔴 問題／缺失紀錄</button>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label">紀錄日期 *</label>
+            <input type="date" id="recDateInput" class="pm-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">工種分類 *</label>
+            <select id="recTradeSelect" class="pm-select">
+              <option value="基礎燈具安裝">基礎燈具安裝</option>
+              <option value="進口燈具安裝">進口燈具安裝</option>
+              <option value="水電工程">水電工程</option>
+              <option value="木作工程">木作工程</option>
+              <option value="泥作工程">泥作工程</option>
+              <option value="油漆工程">油漆工程</option>
+              <option value="空調工程">空調工程</option>
+              <option value="輕隔間/天花">輕隔間/天花</option>
+              <option value="門窗鐵件">門窗鐵件</option>
+              <option value="弱電消防">弱電消防</option>
+              <option value="其他工種">其他工種</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label">綁定樓層 CAD 底圖（選擇後自動帶入底圖）</label>
+            <select id="recFloorplanSelect" class="pm-select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">樓層 / 區域標籤 *</label>
+            <input type="text" id="recFloorInput" class="pm-input" placeholder="例如：1F、2F、B1" />
+          </div>
+        </div>
+
+        <!-- Progress Specific Fields -->
+        <div id="progressFieldsBox" class="form-row-2">
+          <div class="field-group">
+            <label class="field-label">施作工項摘要 *</label>
+            <input type="text" id="recSummaryInput" class="pm-input" placeholder="例如：1F 基礎燈具迴路架設" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">進度狀態</label>
+            <select id="recProgressStatusSelect" class="pm-select">
+              <option value="施作中">施作中</option>
+              <option value="階段完成">階段完成</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Issue Specific Fields -->
+        <div id="issueFieldsBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label">缺失編號（自動流水號）</label>
+              <input type="text" id="recIssueCodeInput" class="pm-input" placeholder="#001" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">責任工班 / 廠商</label>
+              <input type="text" id="recAssigneeInput" class="pm-input" placeholder="例如：宏達水電工班" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label">嚴重度</label>
+              <select id="recSeveritySelect" class="pm-select">
+                <option value="一般">一般</option>
+                <option value="緊急">緊急</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">缺失狀態</label>
+              <select id="recIssueStatusSelect" class="pm-select">
+                <option value="待處理">待處理</option>
+                <option value="已結案">已結案</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note & Customizable Phrase Groups (Feature A) -->
+        <div class="field-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            <label class="field-label">現場說明與備註（點選下方「自定義群組與常用文字」快速帶入）</label>
+            <div style="display:flex;gap:5px;">
+              <button type="button" id="btnTogglePhraseManage" class="btn-secondary btn-xs">⚙️ 管理／新增群組與文字</button>
+              <button type="button" id="btnClearNote" class="btn-secondary btn-xs">清除文字</button>
+            </div>
+          </div>
+          <textarea id="recNoteInput" class="pm-textarea" rows="2" placeholder="輸入施工部位、缺失原因或改善紀錄..."></textarea>
+
+          <!-- Customizable Phrase Groups Box -->
+          <div class="phrase-groups-box">
+            <!-- Group Tabs Row -->
+            <div class="phrase-group-tabs" id="phraseGroupTabs"></div>
+
+            <!-- Phrases Chips in Active Group -->
+            <div id="recPhraseChips" class="phrase-chips"></div>
+
+            <!-- Quick Add Phrase into Active Group + Group Management Controls -->
+            <div id="phraseManageControls" class="hidden" style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px dashed var(--border);">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <input type="text" id="inputNewPhraseItem" class="pm-input" style="flex:1;min-width:140px;padding:4px 8px;font-size:12px;" placeholder="輸入要加入目前群組的新常用文字..." />
+                <button type="button" id="btnAddPhraseItem" class="btn-primary btn-xs">＋加入此群組文字</button>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <input type="text" id="inputNewPhraseGroup" class="pm-input" style="flex:1;min-width:140px;padding:4px 8px;font-size:12px;" placeholder="輸入新群組名稱（例如：驗收標準、特定區域）..." />
+                <button type="button" id="btnAddPhraseGroup" class="btn-secondary btn-xs">📁 ＋新增文字群組</button>
+                <button type="button" id="btnRenamePhraseGroup" class="btn-secondary btn-xs">✏️ 修改目前群組名</button>
+                <button type="button" id="btnDeletePhraseGroup" class="btn-danger btn-xs">🗑️ 刪除此群組</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Photo Upload Area (Default Empty for New Records, Auto-Saved to Unified DB Draft) -->
+        <div class="form-row-2">
+          <div class="field-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label class="field-label" id="lblBeforePhoto">進度相片 / 改善前相片 (可複選)</label>
+              <span id="beforePhotoStateText" style="font-size:11px;font-weight:700;color:var(--accent-bright);">已選 0 張</span>
+            </div>
+            <input type="file" id="recBeforeFileInput" accept="image/*" multiple class="pm-input" />
+            <div id="beforePhotoPreviewGrid" class="thumb-grid"></div>
+          </div>
+
+          <div class="field-group hidden" id="afterPhotoGroup">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label class="field-label">複驗改善後相片 (After，可複選)</label>
+              <span id="afterPhotoStateText" style="font-size:11px;font-weight:700;color:var(--success-bright);">已選 0 張</span>
+            </div>
+            <input type="file" id="recAfterFileInput" accept="image/*" multiple class="pm-input" />
+            <div id="afterPhotoPreviewGrid" class="thumb-grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelEditRecord" class="btn-secondary">取消關閉</button>
+        <button type="button" id="btnSaveRecord" class="btn-primary">
+          💾 儲存寫入專案紀錄（並同步更新樓層底圖庫）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: 大圖檢視器（支援上一張 / 下一張連續瀏覽、鍵盤方向鍵與滑動） ==================== -->
+  <div id="lightboxModal" class="modal-backdrop hidden no-print">
+    <div class="modal-card" style="max-width:940px;">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 id="lightboxTitle" class="modal-title">影像檢視</h3>
+          <span id="lightboxCounterBadge" class="badge badge-progress">1 / 1</span>
+        </div>
         <button type="button" id="btnCloseLightbox" class="btn-secondary btn-xs">✕</button>
       </div>
-      <div class="modal-body" style="background:#020617;align-items:center;">
-        <img id="lightboxImg" alt="預覽大圖" style="max-width:100%;max-height:76dvh;object-fit:contain;border-radius:6px;" />
+      <div class="modal-body" style="background:#020617;align-items:center;gap:8px;">
+        <div id="lightboxStage" class="lightbox-stage">
+          <button type="button" id="btnLightboxPrev" class="lightbox-nav-btn prev" title="上一張相片 (鍵盤 ←)">◀</button>
+          <img id="lightboxImg" alt="預覽大圖" style="max-width:100%;max-height:70dvh;object-fit:contain;border-radius:6px;" />
+          <button type="button" id="btnLightboxNext" class="lightbox-nav-btn next" title="下一張相片 (鍵盤 →)">▶</button>
+        </div>
+        <div id="lightboxThumbStrip" class="card-carousel-thumbs" style="justify-content:center;max-width:100%;"></div>
       </div>
     </div>
   </div>
@@ -1713,22 +2163,27 @@
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const CANVAS_BRIDGE_KEY = 'cad_canvas_bridge_context_v2';
 
-      const DEFAULT_PHRASES = [
-        { id: 'p1', text: '1F' },
-        { id: 'p2', text: '2F' },
-        { id: 'p3', text: '3F' },
-        { id: 'p4', text: 'B1' },
-        { id: 'p5', text: 'LED' },
-        { id: 'p6', text: '軟條燈' },
-        { id: 'p7', text: '嵌燈' },
-        { id: 'p8', text: '配電箱' },
-        { id: 'p9', text: '弱電箱' },
-        { id: 'p10', text: '出風口' },
-        { id: 'p11', text: '已完工' },
-        { id: 'p12', text: '待修繕' },
-        { id: 'p13', text: '待確認' },
-        { id: 'p14', text: '滲漏水' },
-        { id: 'p15', text: '位置偏移' }
+      const DEFAULT_PHRASE_GROUPS = [
+        {
+          id: 'grp_floor',
+          name: '樓層與區域',
+          items: ['1F', '2F', '3F', 'B1', '客廳', '會議室', '天花板']
+        },
+        {
+          id: 'grp_equip',
+          name: '燈具與機電',
+          items: ['基礎燈具', '進口燈具', 'LED軟條燈', '嵌燈', '軌道燈', '配電箱', '出風口']
+        },
+        {
+          id: 'grp_status',
+          name: '進度與狀態',
+          items: ['迴路配置完成', '開孔定位完成', '試燈正常', '已完工', '待確認']
+        },
+        {
+          id: 'grp_issue',
+          name: '常見缺失說明',
+          items: ['位置偏移', '高度不符', '迴路未標示', '表面刮傷', '待修繕']
+        }
       ];
 
       function genId(prefix) {
@@ -1966,6 +2421,9 @@
               activeCategory: payload.activeCategory,
               floorFilter: payload.floorFilter,
               calendarCollapsed: Boolean(payload.calendarCollapsed),
+              recordModalOpen: Boolean(payload.recordModalOpen),
+              phraseGroups: payload.phraseGroups,
+              activePhraseGroupId: payload.activePhraseGroupId,
               draft: payload.draft
             }));
           } catch (_) {}
@@ -2026,7 +2484,7 @@
        * }
        */
       const masterDB = {
-        version: '3.0',
+        version: '3.1',
         projects: [],
         currentProjectId: null,
         selectedDate: todayISO(),
@@ -2034,6 +2492,10 @@
         activeCategory: 'all', // 'all' | 'progress' | 'issue' | 'floorplans' | 'report'
         floorFilter: 'ALL',
         calendarCollapsed: false,
+        recordModalOpen: false,
+        phraseGroups: JSON.parse(JSON.stringify(DEFAULT_PHRASE_GROUPS)),
+        activePhraseGroupId: 'grp_floor',
+        phraseManageOpen: false,
         calYear: new Date().getFullYear(),
         calMonth: new Date().getMonth(),
         draft: createEmptyDraft(todayISO()),
@@ -2042,6 +2504,10 @@
           floor: '1F',
           name: '',
           images: [] // [{ id, name, dataUrl, width, height }]
+        },
+        lightbox: {
+          items: [], // [{ url, caption }]
+          index: 0
         }
       };
 
@@ -2056,6 +2522,9 @@
           activeCategory: masterDB.activeCategory,
           floorFilter: masterDB.floorFilter,
           calendarCollapsed: Boolean(masterDB.calendarCollapsed),
+          recordModalOpen: Boolean(masterDB.recordModalOpen),
+          phraseGroups: masterDB.phraseGroups,
+          activePhraseGroupId: masterDB.activePhraseGroupId,
           draft: masterDB.draft
         };
         if (immediate) {
@@ -2479,23 +2948,84 @@
         });
       }
 
-      /* ==================== 7. Inline Quick Form & Live Auto-Saving Draft ==================== */
+      /* ==================== 7. Record Dialog Modal & Customizable Phrase Groups ==================== */
+      function openRecordDialogModal(options = {}) {
+        const proj = getCurrentProject();
+        if (!proj) {
+          openNewProjectModal();
+          return;
+        }
+
+        if (options.editRecord) {
+          const rec = options.editRecord;
+          masterDB.draft = {
+            editingRecordId: rec.id,
+            type: rec.type || 'progress',
+            date: rec.date || todayISO(),
+            trade: rec.trade || '基礎燈具安裝',
+            floorplanId: rec.floorplanId || '',
+            floor: rec.floor || '',
+            summary: rec.summary || '',
+            progressStatus: rec.progressStatus || '施作中',
+            issueCode: rec.issueCode || '',
+            assignee: rec.assignee || '',
+            severity: rec.severity || '一般',
+            issueStatus: rec.issueStatus || '待處理',
+            note: rec.note || '',
+            beforePhotos: [...getRecordPhotos(rec, 'before')],
+            afterPhotos: [...getRecordPhotos(rec, 'after')]
+          };
+        } else if (options.fromFloorplan) {
+          const fp = options.fromFloorplan;
+          masterDB.draft = {
+            ...createEmptyDraft(masterDB.selectedDate || todayISO()),
+            type: options.type || 'progress',
+            floorplanId: fp.id,
+            floor: fp.floor,
+            beforePhotos: (fp.images || []).map((im) => im.dataUrl).filter(Boolean)
+          };
+        } else if (options.type) {
+          // If draft was already editing an existing record or user explicitly clicked "+增加施工進度" / "+問題／缺失紀錄"
+          if (masterDB.draft.editingRecordId) {
+            masterDB.draft = createEmptyDraft(masterDB.selectedDate || todayISO());
+          }
+          masterDB.draft.type = options.type;
+          if (!masterDB.draft.date) masterDB.draft.date = masterDB.selectedDate || todayISO();
+          if (options.type === 'issue' && !masterDB.draft.issueCode) {
+            masterDB.draft.issueCode = nextIssueSerialCode();
+          }
+        }
+
+        masterDB.recordModalOpen = true;
+        commitMasterDB();
+        renderInlineEditorFromDraft();
+        renderQuickPhrases();
+        document.getElementById('recordModal').classList.remove('hidden');
+      }
+
+      function closeRecordDialogModal() {
+        masterDB.recordModalOpen = false;
+        document.getElementById('recordModal').classList.add('hidden');
+        commitMasterDB();
+      }
+
       function renderInlineEditorFromDraft() {
         const d = masterDB.draft;
         const proj = getCurrentProject();
         const fps = proj ? proj.floorplans : [];
 
         const isEditing = Boolean(d.editingRecordId);
+        const isIssue = d.type === 'issue';
         document.getElementById('editorModeTitle').textContent = isEditing
-          ? `✏️ 編輯紀錄中（修改即時自動儲存）`
-          : `⚡ 新增紀錄（草稿即時自動保護，刷新不遺失）`;
-        document.getElementById('btnCancelEditRecord').classList.toggle('hidden', !isEditing);
+          ? `✏️ 編輯${isIssue ? '問題／缺失紀錄' : '施工進度紀錄'}（修改即時自動儲存）`
+          : `⚡ 新增${isIssue ? '問題／缺失紀錄' : '施工進度紀錄'}（草稿即時自動保護）`;
         document.getElementById('btnSaveRecord').textContent = isEditing
           ? '💾 更新此筆紀錄（並同步樓層底圖庫）'
           : '💾 儲存寫入專案紀錄（並同步樓層底圖庫）';
 
+        document.getElementById('recordModal').classList.toggle('hidden', !masterDB.recordModalOpen);
+
         // Type buttons
-        const isIssue = d.type === 'issue';
         document.getElementById('btnTypeProgress').className = `type-toggle-btn ${!isIssue ? 'active-prog' : ''}`;
         document.getElementById('btnTypeIssue').className = `type-toggle-btn ${isIssue ? 'active-issue' : ''}`;
 
@@ -2556,6 +3086,11 @@
           return;
         }
 
+        const galleryItems = list.map((u, i) => ({
+          url: u,
+          caption: `${isAfter ? '【改善後 After】' : '【進度 / 改善前】'}相片 (${i + 1}/${list.length})`
+        }));
+
         list.forEach((dataUrl, idx) => {
           const item = document.createElement('div');
           item.className = 'thumb-item';
@@ -2563,7 +3098,7 @@
             <img src="${dataUrl}" alt="相片 #${idx + 1}" />
             <button type="button" class="thumb-del" title="移除此張相片">✕</button>
           `;
-          item.querySelector('img').addEventListener('click', () => openLightbox(dataUrl, `${isAfter ? '改善後' : '進度/改善前'}相片 #${idx + 1}`));
+          item.querySelector('img').addEventListener('click', () => openLightboxGallery(galleryItems, idx));
           item.querySelector('.thumb-del').addEventListener('click', () => {
             list.splice(idx, 1);
             commitMasterDB();
@@ -2573,32 +3108,89 @@
         });
       }
 
-      function renderQuickPhrases() {
-        const wrap = document.getElementById('recPhraseChips');
-        wrap.innerHTML = '';
-        let phrases = DEFAULT_PHRASES;
-        try {
-          const raw = localStorage.getItem(STORAGE_PHRASES_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) phrases = parsed;
-          }
-        } catch (_) {}
+      function ensureValidPhraseGroups() {
+        if (!Array.isArray(masterDB.phraseGroups) || masterDB.phraseGroups.length === 0) {
+          masterDB.phraseGroups = JSON.parse(JSON.stringify(DEFAULT_PHRASE_GROUPS));
+        }
+        if (!masterDB.phraseGroups.some((g) => g.id === masterDB.activePhraseGroupId)) {
+          masterDB.activePhraseGroupId = masterDB.phraseGroups[0].id;
+        }
+      }
 
-        phrases.forEach((p) => {
+      function renderQuickPhrases() {
+        ensureValidPhraseGroups();
+        const tabsWrap = document.getElementById('phraseGroupTabs');
+        const chipsWrap = document.getElementById('recPhraseChips');
+        const manageBox = document.getElementById('phraseManageControls');
+        const toggleManageBtn = document.getElementById('btnTogglePhraseManage');
+        if (!tabsWrap || !chipsWrap) return;
+
+        tabsWrap.innerHTML = '';
+        chipsWrap.innerHTML = '';
+
+        if (manageBox) {
+          manageBox.classList.toggle('hidden', !masterDB.phraseManageOpen);
+        }
+        if (toggleManageBtn) {
+          toggleManageBtn.className = masterDB.phraseManageOpen ? 'btn-primary btn-xs' : 'btn-secondary btn-xs';
+          toggleManageBtn.textContent = masterDB.phraseManageOpen ? '✔ 完成管理群組與文字' : '⚙️ 管理／新增群組與文字';
+        }
+
+        // Render Group Tabs
+        masterDB.phraseGroups.forEach((grp) => {
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = `phrase-group-tab ${grp.id === masterDB.activePhraseGroupId ? 'active' : ''}`;
+          const cnt = Array.isArray(grp.items) ? grp.items.length : 0;
+          tab.textContent = `【${grp.name}】(${cnt})`;
+          tab.addEventListener('click', () => {
+            masterDB.activePhraseGroupId = grp.id;
+            commitMasterDB();
+            renderQuickPhrases();
+          });
+          tabsWrap.appendChild(tab);
+        });
+
+        const activeGroup = masterDB.phraseGroups.find((g) => g.id === masterDB.activePhraseGroupId) || masterDB.phraseGroups[0];
+        if (!activeGroup || !Array.isArray(activeGroup.items) || activeGroup.items.length === 0) {
+          chipsWrap.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);">此群組尚無常用文字，點選右上角「⚙️ 管理／新增群組與文字」即可新增。</span>`;
+          return;
+        }
+
+        activeGroup.items.forEach((text, idx) => {
+          const wrap = document.createElement('span');
+          wrap.className = 'phrase-chip-wrap';
+
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'phrase-chip';
-          chip.textContent = p.text;
+          chip.textContent = text;
+          chip.title = `點擊將「${text}」帶入說明欄`;
           chip.addEventListener('click', () => {
             const ta = document.getElementById('recNoteInput');
             const sep = ta.value && !ta.value.endsWith(' ') ? ' ' : '';
-            ta.value = `${ta.value}${sep}${p.text}`;
+            ta.value = `${ta.value}${sep}${text}`;
             masterDB.draft.note = ta.value;
             commitMasterDB();
             ta.focus();
           });
           wrap.appendChild(chip);
+
+          if (masterDB.phraseManageOpen) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'phrase-chip-del';
+            delBtn.textContent = '✕';
+            delBtn.title = `刪除此文字「${text}」`;
+            delBtn.addEventListener('click', () => {
+              activeGroup.items.splice(idx, 1);
+              commitMasterDB();
+              renderQuickPhrases();
+            });
+            wrap.appendChild(delBtn);
+          }
+
+          chipsWrap.appendChild(wrap);
         });
       }
 
@@ -2781,22 +3373,18 @@
           });
 
           mainThumbEl.addEventListener('click', () => {
-            const cur = images[currentIdx] || images[0];
-            if (cur && cur.dataUrl) openLightbox(cur.dataUrl, `${fp.floor} - ${cur.name || fp.name} (${currentIdx + 1}/${images.length})`);
+            if (images.length === 0) return;
+            const galleryItems = images.map((im, i) => ({
+              url: im.dataUrl,
+              caption: `${fp.floor} - ${im.name || fp.name} (${i + 1}/${images.length})`
+            }));
+            openLightboxGallery(galleryItems, currentIdx);
           });
 
-          // "+此樓層紀錄": populate left inline form with this floorplan's floor & ID (photos default empty per Method B, or user can select from dropdown)
+          // "+此樓層紀錄": open Record Dialog Modal with this floorplan's floor & ID
           card.querySelector('[data-act="use-fp"]').addEventListener('click', () => {
-            masterDB.draft = {
-              ...createEmptyDraft(masterDB.selectedDate || todayISO()),
-              floorplanId: fp.id,
-              floor: fp.floor,
-              beforePhotos: images.map((im) => im.dataUrl).filter(Boolean)
-            };
-            commitMasterDB();
-            renderAll();
-            document.getElementById('recSummaryInput')?.focus();
-            showToast(`已帶入「${fp.floor}」樓層底圖至左側新增表單`);
+            openRecordDialogModal({ fromFloorplan: fp, type: 'progress' });
+            showToast(`已開啟「${fp.floor}」樓層紀錄新增對話框`);
           });
 
           card.querySelector('[data-act="edit-fp"]').addEventListener('click', () => openFloorplanModal(fp));
@@ -2834,6 +3422,35 @@
         const beforePhotos = getRecordPhotos(rec, 'before');
         const afterPhotos = isIssue ? getRecordPhotos(rec, 'after') : [];
 
+        const titleText = isIssue
+          ? `缺失項目 ${rec.issueCode || ''}${rec.assignee ? `（責任工班：${rec.assignee}）` : ''}`
+          : (rec.summary || `${rec.floor || ''} ${rec.trade || ''}施工進度`);
+
+        // Build unified continuous photo gallery for this card (Before + After in sequence)
+        const cardGallery = [];
+        beforePhotos.forEach((src, idx) => {
+          const tagLabel = isIssue
+            ? `改善前 Before${beforePhotos.length > 1 ? ` (${idx + 1}/${beforePhotos.length})` : ''}`
+            : `進度相片${beforePhotos.length > 1 ? ` (${idx + 1}/${beforePhotos.length})` : ''}`;
+          cardGallery.push({
+            url: src,
+            stage: isIssue ? 'before' : 'progress',
+            tagLabel,
+            caption: `${titleText} — 【${tagLabel}】`
+          });
+        });
+        if (isIssue) {
+          afterPhotos.forEach((src, idx) => {
+            const tagLabel = `改善後 After${afterPhotos.length > 1 ? ` (${idx + 1}/${afterPhotos.length})` : ''}`;
+            cardGallery.push({
+              url: src,
+              stage: 'after',
+              tagLabel,
+              caption: `${titleText} — 【${tagLabel}】`
+            });
+          });
+        }
+
         let badgesHtml = '';
         if (isIssue) {
           badgesHtml += `<span class="badge ${isClosed ? 'badge-issue-closed' : 'badge-issue-open'}">${isClosed ? '🟢' : '🔴'} ${rec.issueCode || '#---'}｜${rec.issueStatus}</span>`;
@@ -2844,41 +3461,41 @@
         badgesHtml += `<span class="badge badge-neutral">${rec.floor || '未標樓層'}</span>`;
         badgesHtml += `<span class="badge badge-neutral">${rec.trade || '未分類工種'}</span>`;
 
-        const totalPhotos = beforePhotos.length + afterPhotos.length;
-        if (totalPhotos > 0) {
-          badgesHtml += `<span class="badge badge-neutral">🖼️ ${totalPhotos} 張相片</span>`;
+        if (cardGallery.length > 0) {
+          badgesHtml += `<span class="badge badge-neutral">🖼️ 共 ${cardGallery.length} 張相片</span>`;
         }
 
-        const titleText = isIssue
-          ? `缺失項目 ${rec.issueCode || ''}${rec.assignee ? `（責任工班：${rec.assignee}）` : ''}`
-          : (rec.summary || `${rec.floor || ''} ${rec.trade || ''}施工進度`);
-
+        // Feature 4 (① + ②): In-card Prev/Next carousel + thumbnail strip + click to launch continuous Lightbox
+        let currentPhotoIdx = 0;
         let photosHtml = '';
-        if (beforePhotos.length > 0 || afterPhotos.length > 0) {
-          photosHtml = `<div class="record-photos">`;
-          beforePhotos.forEach((src, idx) => {
-            const lbl = isIssue
-              ? `改善前 Before${beforePhotos.length > 1 ? ` (${idx + 1}/${beforePhotos.length})` : ''}`
-              : `進度相片${beforePhotos.length > 1 ? ` (${idx + 1}/${beforePhotos.length})` : ''}`;
-            photosHtml += `
-              <div class="photo-box" data-stage="before" data-idx="${idx}">
-                <img src="${src}" alt="${lbl}" />
-                <span class="photo-box-tag ${isIssue ? 'before' : ''}">${lbl}</span>
-              </div>
-            `;
-          });
-          if (isIssue) {
-            afterPhotos.forEach((src, idx) => {
-              const lbl = `改善後 After${afterPhotos.length > 1 ? ` (${idx + 1}/${afterPhotos.length})` : ''}`;
-              photosHtml += `
-                <div class="photo-box" data-stage="after" data-idx="${idx}">
-                  <img src="${src}" alt="${lbl}" />
-                  <span class="photo-box-tag after">${lbl}</span>
+        if (cardGallery.length > 0) {
+          const firstItem = cardGallery[0];
+          const navBtnsHtml = cardGallery.length > 1
+            ? `
+              <button type="button" class="carousel-nav-btn prev" data-act="card-prev-img" title="上一張相片">◀</button>
+              <button type="button" class="carousel-nav-btn next" data-act="card-next-img" title="下一張相片">▶</button>
+            `
+            : '';
+
+          const thumbsHtml = cardGallery.length > 1
+            ? `<div class="card-carousel-thumbs">${cardGallery.map((g, idx) => `
+                <div class="card-carousel-thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}" title="${g.tagLabel}">
+                  <img src="${g.url}" alt="${g.tagLabel}" />
                 </div>
-              `;
-            });
-          }
-          photosHtml += `</div>`;
+              `).join('')}</div>`
+            : '';
+
+          photosHtml = `
+            <div class="card-carousel">
+              <div class="card-carousel-stage">
+                ${navBtnsHtml}
+                <img class="card-carousel-main-img" src="${firstItem.url}" alt="${firstItem.tagLabel}" title="點擊放大並可左右切換上一張/下一張" />
+                <span class="photo-box-tag ${firstItem.stage === 'before' ? 'before' : (firstItem.stage === 'after' ? 'after' : '')}" data-role="carousel-tag">${firstItem.tagLabel}</span>
+                <span class="carousel-counter-badge" data-role="carousel-counter">1 / ${cardGallery.length}</span>
+              </div>
+              ${thumbsHtml}
+            </div>
+          `;
         }
 
         card.innerHTML = `
@@ -2899,14 +3516,42 @@
           </div>
         `;
 
-        card.querySelectorAll('[data-stage="before"]').forEach((box) => {
-          const idx = parseInt(box.dataset.idx, 10) || 0;
-          box.addEventListener('click', () => openLightbox(beforePhotos[idx], `${titleText} - 照片 (${idx + 1}/${beforePhotos.length})`));
-        });
-        card.querySelectorAll('[data-stage="after"]').forEach((box) => {
-          const idx = parseInt(box.dataset.idx, 10) || 0;
-          box.addEventListener('click', () => openLightbox(afterPhotos[idx], `${titleText} - 改善後照片 (${idx + 1}/${afterPhotos.length})`));
-        });
+        if (cardGallery.length > 0) {
+          const mainImgEl = card.querySelector('.card-carousel-main-img');
+          const tagEl = card.querySelector('[data-role="carousel-tag"]');
+          const counterEl = card.querySelector('[data-role="carousel-counter"]');
+          const thumbEls = card.querySelectorAll('.card-carousel-thumb');
+
+          const setCardSlide = (newIdx) => {
+            currentPhotoIdx = (newIdx + cardGallery.length) % cardGallery.length;
+            const cur = cardGallery[currentPhotoIdx];
+            if (mainImgEl) mainImgEl.src = cur.url;
+            if (tagEl) {
+              tagEl.textContent = cur.tagLabel;
+              tagEl.className = `photo-box-tag ${cur.stage === 'before' ? 'before' : (cur.stage === 'after' ? 'after' : '')}`;
+            }
+            if (counterEl) counterEl.textContent = `${currentPhotoIdx + 1} / ${cardGallery.length}`;
+            thumbEls.forEach((el, i) => el.classList.toggle('active', i === currentPhotoIdx));
+          };
+
+          card.querySelector('[data-act="card-prev-img"]')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setCardSlide(currentPhotoIdx - 1);
+          });
+          card.querySelector('[data-act="card-next-img"]')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setCardSlide(currentPhotoIdx + 1);
+          });
+          thumbEls.forEach((th) => {
+            th.addEventListener('click', (e) => {
+              e.stopPropagation();
+              setCardSlide(parseInt(th.dataset.idx, 10) || 0);
+            });
+          });
+          mainImgEl?.addEventListener('click', () => {
+            openLightboxGallery(cardGallery, currentPhotoIdx);
+          });
+        }
 
         card.querySelector('[data-act="toggle-status"]')?.addEventListener('click', async () => {
           rec.issueStatus = rec.issueStatus === '已結案' ? '待處理' : '已結案';
@@ -2917,27 +3562,7 @@
         });
 
         card.querySelector('[data-act="edit"]').addEventListener('click', () => {
-          masterDB.draft = {
-            editingRecordId: rec.id,
-            type: rec.type || 'progress',
-            date: rec.date || todayISO(),
-            trade: rec.trade || '基礎燈具安裝',
-            floorplanId: rec.floorplanId || '',
-            floor: rec.floor || '',
-            summary: rec.summary || '',
-            progressStatus: rec.progressStatus || '施作中',
-            issueCode: rec.issueCode || '',
-            assignee: rec.assignee || '',
-            severity: rec.severity || '一般',
-            issueStatus: rec.issueStatus || '待處理',
-            note: rec.note || '',
-            beforePhotos: [...getRecordPhotos(rec, 'before')],
-            afterPhotos: [...getRecordPhotos(rec, 'after')]
-          };
-          commitMasterDB();
-          renderAll();
-          document.getElementById('inlineEditorPanel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          showToast('已載入至左側編輯表單');
+          openRecordDialogModal({ editRecord: rec });
         });
 
         card.querySelector('[data-act="delete"]').addEventListener('click', async () => {
@@ -2970,6 +3595,7 @@
         const end = document.getElementById('rptEndDate').value || '9999-12-31';
         const scope = document.getElementById('rptContentScope').value || 'both';
         const issueFilter = document.getElementById('rptIssueFilter').value || 'all';
+        const pageBreakMode = document.getElementById('rptPageBreakMode')?.value || 'compact';
 
         const inRange = recs.filter((r) => r.date >= start && r.date <= end);
         const progressList = inRange
@@ -2985,13 +3611,15 @@
           })
           .sort((a, b) => (a.issueCode || '').localeCompare(b.issueCode || ''));
 
-        return { start, end, scope, progressList, allIssuesInRange, filteredIssues };
+        return { start, end, scope, pageBreakMode, progressList, allIssuesInRange, filteredIssues };
       }
 
       function buildReportInnerHtml(proj, data) {
         const totalIssues = data.allIssuesInRange.length;
         const closedIssues = data.allIssuesInRange.filter((r) => r.issueStatus === '已結案').length;
         const rateStr = totalIssues === 0 ? '100% (0/0)' : `${Math.round((closedIssues / totalIssues) * 100)}% (已結案 ${closedIssues} / 總計 ${totalIssues})`;
+        const isSinglePerPage = data.pageBreakMode === 'single';
+        let renderedCardCount = 0;
 
         const reportTypeTitle = data.scope === 'progress'
           ? '施工進度報告'
@@ -3005,113 +3633,180 @@
           ? `階段完成 ${progDoneCnt} 筆 ／ 施作中 ${data.progressList.length - progDoneCnt} 筆`
           : rateStr;
 
-        let html = `
-          <header class="rpt-header">
-            <div>
-              <h1 class="rpt-title">${proj.name || '工程專案'} — ${reportTypeTitle}</h1>
-              <p class="rpt-subtitle">業主 / 案場地址：${proj.location || '--'} ｜ 專案狀態：${proj.status || '進行中'}</p>
-            </div>
-            <div style="text-align:right;font-size:12px;color:#334155;">
-              <div><strong>報告類型：</strong>${reportTypeTitle}</div>
-              <div><strong>報告區間：</strong>${data.start} 至 ${data.end}</div>
-              <div><strong>製表日期：</strong>${todayISO()}</div>
-            </div>
-          </header>
+        const renderProgressCardHtml = (p, idx) => {
+          const isFirstOverall = renderedCardCount === 0;
+          renderedCardCount++;
+          const pageCls = isSinglePerPage ? `page-per-record ${isFirstOverall ? 'first-in-report' : ''}` : '';
+          const imgUrls = getRecordPhotos(p, 'before');
+          const isMulti = imgUrls.length > 1;
+          const firstRowImgs = imgUrls.slice(0, 2);
+          const extraImgs = imgUrls.slice(2);
 
-          <table class="rpt-summary-table">
-            <tr>
-              <th>專案名稱</th>
-              <td>${proj.name || '--'}</td>
-              <th>${summaryMetricRow1Label}</th>
-              <td><strong>${summaryMetricRow1Val}</strong></td>
-            </tr>
-            <tr>
-              <th>預計工期</th>
-              <td>${proj.startDate || '--'} ~ ${proj.endDate || '--'}</td>
-              <th>${summaryMetricRow2Label}</th>
-              <td><strong>${summaryMetricRow2Val}</strong></td>
-            </tr>
-          </table>
-        `;
-
-        if (data.scope === 'both' || data.scope === 'progress') {
-          const prefix = data.scope === 'both' ? '壹、' : '';
-          html += `<h2 class="rpt-section-title">${prefix}施工進度紀錄區（依日期與樓層排序）</h2>`;
-          if (data.progressList.length === 0) {
-            html += `<div class="rpt-card" style="color:#64748b;text-align:center;">所選日期區間內無施工進度紀錄</div>`;
-          } else {
-            data.progressList.forEach((p, idx) => {
-              const imgUrls = getRecordPhotos(p, 'before');
-              const isMulti = imgUrls.length > 1;
-              html += `
-                <div class="rpt-card">
+          if (!isMulti) {
+            return `
+              <div class="rpt-card ${pageCls}">
+                <div class="rpt-keep-together">
                   <div class="rpt-card-head">
                     <span>#${idx + 1} ｜ 日期：${p.date} ｜ 樓層：${p.floor || '--'} ｜ 工種：${p.trade || '--'}</span>
                     <span class="rpt-tag prog">${p.progressStatus || '施作中'}（附圖 ${imgUrls.length} 張）</span>
                   </div>
-                  <div class="${isMulti ? '' : 'rpt-progress-body'}">
-                    <div>
+                  <div class="rpt-progress-body">
+                    <div class="rpt-progress-text">
                       <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">施作工項：${p.summary || '--'}</div>
                       <div style="font-size:12.5px;color:#334155;white-space:pre-wrap;">現場備註：${p.note || '--'}</div>
                       <div style="font-size:11.5px;color:#64748b;margin-top:4px;">對應底圖：${p.floorplanName || '--'}</div>
                     </div>
-                    ${imgUrls.length > 0 ? `
-                      <div class="${isMulti ? 'rpt-multi-photos' : ''}">
-                        ${imgUrls.map((src, i) => `
-                          <div class="rpt-img-box">
-                            <img src="${src}" alt="施工進度相片 ${i + 1}" />
-                            <div class="rpt-img-cap">進度相片 #${i + 1}</div>
-                          </div>
-                        `).join('')}
-                      </div>
-                    ` : `<div class="rpt-img-box" style="color:#94a3b8;padding:20px 8px;font-size:12px;">無附圖</div>`}
+                    <div class="rpt-progress-single-photo">
+                      ${imgUrls.length === 1 ? `
+                        <div class="rpt-img-box">
+                          <img src="${imgUrls[0]}" alt="施工進度相片 1" />
+                          <div class="rpt-img-cap">進度相片 #1</div>
+                        </div>
+                      ` : `<div class="rpt-img-box" style="color:#94a3b8;padding:18px 8px;font-size:12px;">無附圖</div>`}
+                    </div>
                   </div>
                 </div>
-              `;
-            });
+              </div>
+            `;
+          }
+
+          // Multi-photo progress record: Lock header + text + first row of 2 photos inside .rpt-keep-together so title and photos never split across pages
+          return `
+            <div class="rpt-card ${pageCls}">
+              <div class="rpt-keep-together">
+                <div class="rpt-card-head">
+                  <span>#${idx + 1} ｜ 日期：${p.date} ｜ 樓層：${p.floor || '--'} ｜ 工種：${p.trade || '--'}</span>
+                  <span class="rpt-tag prog">${p.progressStatus || '施作中'}（附圖 ${imgUrls.length} 張）</span>
+                </div>
+                <div class="rpt-progress-text" style="margin-bottom:6px;">
+                  <div style="font-weight:700;font-size:13.5px;margin-bottom:3px;">施作工項：${p.summary || '--'}</div>
+                  <div style="font-size:12.5px;color:#334155;white-space:pre-wrap;">現場備註：${p.note || '--'}</div>
+                  <div style="font-size:11.5px;color:#64748b;margin-top:3px;">對應底圖：${p.floorplanName || '--'}</div>
+                </div>
+                <div class="rpt-multi-photos">
+                  ${firstRowImgs.map((src, i) => `
+                    <div class="rpt-img-box">
+                      <img src="${src}" alt="施工進度相片 ${i + 1}" />
+                      <div class="rpt-img-cap">進度相片 #${i + 1}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              ${extraImgs.length > 0 ? `
+                <div class="rpt-multi-photos">
+                  ${extraImgs.map((src, i) => `
+                    <div class="rpt-img-box">
+                      <img src="${src}" alt="施工進度相片 ${i + 3}" />
+                      <div class="rpt-img-cap">進度相片 #${i + 3}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        };
+
+        const renderIssueCardHtml = (iss) => {
+          const isFirstOverall = renderedCardCount === 0;
+          renderedCardCount++;
+          const pageCls = isSinglePerPage ? `page-per-record ${isFirstOverall ? 'first-in-report' : ''}` : '';
+          const isClosed = iss.issueStatus === '已結案';
+          const beforeUrls = getRecordPhotos(iss, 'before');
+          const afterUrls = getRecordPhotos(iss, 'after');
+
+          return `
+            <div class="rpt-card ${pageCls}">
+              <div class="rpt-keep-together">
+                <div class="rpt-card-head">
+                  <span>缺失編號：${iss.issueCode || '#---'} ｜ 樓層：${iss.floor || '--'} ｜ 工種：${iss.trade || '--'} ｜ 責任工班：${iss.assignee || '--'}</span>
+                  <span>
+                    <span class="rpt-tag" style="margin-right:4px;">嚴重度：${iss.severity || '一般'}</span>
+                    <span class="rpt-tag ${isClosed ? 'closed' : 'open'}">${iss.issueStatus}</span>
+                  </span>
+                </div>
+                <div style="font-size:12.5px;color:#1e293b;margin-bottom:6px;page-break-after:avoid;break-after:avoid;">
+                  <strong>缺失說明與改善紀錄：</strong>${iss.note || '--'}
+                  <span style="color:#64748b;margin-left:8px;">（開立日：${iss.date}${iss.resolvedDate ? ` ／ 結案日：${iss.resolvedDate}` : ''}）</span>
+                </div>
+                <div class="rpt-issue-photos">
+                  <div class="rpt-issue-col">
+                    ${beforeUrls.length > 0
+                      ? `<div class="rpt-issue-col-grid ${beforeUrls.length > 1 ? 'multi' : ''}">
+                          ${beforeUrls.map((src, i) => `<img src="${src}" alt="改善前照片 ${i + 1}" />`).join('')}
+                         </div>`
+                      : `<div style="padding:28px 0;color:#94a3b8;font-size:12px;">未附改善前照片</div>`}
+                    <div class="rpt-img-cap">【改善前 Before】(${beforeUrls.length} 張)</div>
+                  </div>
+                  <div class="rpt-issue-col">
+                    ${afterUrls.length > 0
+                      ? `<div class="rpt-issue-col-grid ${afterUrls.length > 1 ? 'multi' : ''}">
+                          ${afterUrls.map((src, i) => `<img src="${src}" alt="改善後照片 ${i + 1}" />`).join('')}
+                         </div>`
+                      : `<div style="padding:28px 0;color:#94a3b8;font-size:12px;">${isClosed ? '已結案（未附對照圖）' : '待工班改善後補拍複驗'}</div>`}
+                    <div class="rpt-img-cap">【改善後 After】(${afterUrls.length} 張)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        let html = `
+          <div class="rpt-keep-together">
+            <header class="rpt-header">
+              <div>
+                <h1 class="rpt-title">${proj.name || '工程專案'} — ${reportTypeTitle}</h1>
+                <p class="rpt-subtitle">業主 / 案場地址：${proj.location || '--'} ｜ 專案狀態：${proj.status || '進行中'}</p>
+              </div>
+              <div style="text-align:right;font-size:12px;color:#334155;">
+                <div><strong>報告類型：</strong>${reportTypeTitle}</div>
+                <div><strong>報告區間：</strong>${data.start} 至 ${data.end}</div>
+                <div><strong>製表日期：</strong>${todayISO()}</div>
+              </div>
+            </header>
+
+            <table class="rpt-summary-table">
+              <tr>
+                <th>專案名稱</th>
+                <td>${proj.name || '--'}</td>
+                <th>${summaryMetricRow1Label}</th>
+                <td><strong>${summaryMetricRow1Val}</strong></td>
+              </tr>
+              <tr>
+                <th>預計工期</th>
+                <td>${proj.startDate || '--'} ~ ${proj.endDate || '--'}</td>
+                <th>${summaryMetricRow2Label}</th>
+                <td><strong>${summaryMetricRow2Val}</strong></td>
+              </tr>
+            </table>
+          </div>
+        `;
+
+        if (data.scope === 'both' || data.scope === 'progress') {
+          const prefix = data.scope === 'both' ? '壹、' : '';
+          const secTitleHtml = `<h2 class="rpt-section-title">${prefix}施工進度紀錄區（依日期與樓層排序）</h2>`;
+          if (data.progressList.length === 0) {
+            html += `<div class="rpt-section-lead-group">${secTitleHtml}<div class="rpt-card" style="color:#64748b;text-align:center;">所選日期區間內無施工進度紀錄</div></div>`;
+          } else {
+            // Bind section title and first card inside .rpt-section-lead-group so the section header is NEVER orphaned from the first card & photo
+            html += `<div class="rpt-section-lead-group">${secTitleHtml}${renderProgressCardHtml(data.progressList[0], 0)}</div>`;
+            for (let i = 1; i < data.progressList.length; i++) {
+              html += renderProgressCardHtml(data.progressList[i], i);
+            }
           }
         }
 
         if (data.scope === 'both' || data.scope === 'issues') {
           const prefix = data.scope === 'both' ? '貳、' : '';
-          html += `<h2 class="rpt-section-title">${prefix}問題／缺失改善追蹤表（改善前 vs. 改善後對照）</h2>`;
+          const secTitleHtml = `<h2 class="rpt-section-title">${prefix}問題／缺失改善追蹤表（改善前 vs. 改善後對照）</h2>`;
           if (data.filteredIssues.length === 0) {
-            html += `<div class="rpt-card" style="color:#64748b;text-align:center;">所選日期區間與篩選條件內無問題缺失紀錄</div>`;
+            html += `<div class="rpt-section-lead-group">${secTitleHtml}<div class="rpt-card" style="color:#64748b;text-align:center;">所選日期區間與篩選條件內無問題缺失紀錄</div></div>`;
           } else {
-            data.filteredIssues.forEach((iss) => {
-              const isClosed = iss.issueStatus === '已結案';
-              const beforeUrls = getRecordPhotos(iss, 'before');
-              const afterUrls = getRecordPhotos(iss, 'after');
-              html += `
-                <div class="rpt-card">
-                  <div class="rpt-card-head">
-                    <span>缺失編號：${iss.issueCode || '#---'} ｜ 樓層：${iss.floor || '--'} ｜ 工種：${iss.trade || '--'} ｜ 責任工班：${iss.assignee || '--'}</span>
-                    <span>
-                      <span class="rpt-tag" style="margin-right:4px;">嚴重度：${iss.severity || '一般'}</span>
-                      <span class="rpt-tag ${isClosed ? 'closed' : 'open'}">${iss.issueStatus}</span>
-                    </span>
-                  </div>
-                  <div style="font-size:12.5px;color:#1e293b;margin-bottom:6px;">
-                    <strong>缺失說明與改善紀錄：</strong>${iss.note || '--'}
-                    <span style="color:#64748b;margin-left:8px;">（開立日：${iss.date}${iss.resolvedDate ? ` ／ 結案日：${iss.resolvedDate}` : ''}）</span>
-                  </div>
-                  <div class="rpt-issue-photos">
-                    <div class="rpt-img-box">
-                      ${beforeUrls.length > 0
-                        ? beforeUrls.map((src, i) => `<img src="${src}" alt="改善前照片 ${i + 1}" style="margin-bottom:4px;" />`).join('')
-                        : `<div style="padding:32px 0;color:#94a3b8;font-size:12px;">未附改善前照片</div>`}
-                      <div class="rpt-img-cap">【改善前 Before】(${beforeUrls.length} 張)</div>
-                    </div>
-                    <div class="rpt-img-box">
-                      ${afterUrls.length > 0
-                        ? afterUrls.map((src, i) => `<img src="${src}" alt="改善後照片 ${i + 1}" style="margin-bottom:4px;" />`).join('')
-                        : `<div style="padding:32px 0;color:#94a3b8;font-size:12px;">${isClosed ? '已結案（未附對照圖）' : '待工班改善後補拍複驗'}</div>`}
-                      <div class="rpt-img-cap">【改善後 After】(${afterUrls.length} 張)</div>
-                    </div>
-                  </div>
-                </div>
-              `;
-            });
+            // Bind section title and first issue card inside .rpt-section-lead-group
+            html += `<div class="rpt-section-lead-group">${secTitleHtml}${renderIssueCardHtml(data.filteredIssues[0])}</div>`;
+            for (let i = 1; i < data.filteredIssues.length; i++) {
+              html += renderIssueCardHtml(data.filteredIssues[i]);
+            }
           }
         }
 
@@ -3160,27 +3855,39 @@
     .toolbar { max-width: 210mm; margin: 0 auto 14px auto; background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
     .print-btn { background: #10b981; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; }
     .a4-paper { width: 210mm; min-height: 297mm; margin: 0 auto; background: #ffffff; padding: 14mm 15mm; box-shadow: 0 8px 25px rgba(0,0,0,0.18); }
-    .rpt-header { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+    .rpt-header { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; page-break-inside: avoid; break-inside: avoid; page-break-after: avoid; break-after: avoid; }
     .rpt-title { font-size: 20px; font-weight: 800; margin: 0 0 4px 0; }
     .rpt-subtitle { font-size: 12.5px; color: #475569; margin: 0; }
-    .rpt-summary-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 12.5px; }
+    .rpt-summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12.5px; page-break-inside: avoid; break-inside: avoid; }
     .rpt-summary-table th, .rpt-summary-table td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
     .rpt-summary-table th { background: #f1f5f9; width: 18%; }
-    .rpt-section-title { font-size: 15px; font-weight: 800; background: #e2e8f0; padding: 6px 10px; border-left: 4px solid #0284c7; margin: 18px 0 10px 0; }
-    .rpt-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; }
-    .rpt-card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+    .rpt-section-title { font-size: 15px; font-weight: 800; background: #e2e8f0; padding: 6px 10px; border-left: 4px solid #0284c7; margin: 16px 0 8px 0; page-break-inside: avoid; break-inside: avoid; page-break-after: avoid; break-after: avoid; }
+    .rpt-section-lead-group { display: block; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-card { display: block; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; background: #ffffff; }
+    .rpt-card.page-per-record { page-break-before: always; break-before: page; }
+    .rpt-card.first-in-report.page-per-record { page-break-before: auto; break-before: auto; }
+    .rpt-keep-together { display: block; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; page-break-after: avoid; break-after: avoid; }
     .rpt-tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; border: 1px solid #94a3b8; }
     .rpt-tag.open { background: #fef2f2; color: #b91c1c; border-color: #f87171; }
     .rpt-tag.closed { background: #f0fdf4; color: #15803d; border-color: #4ade80; }
     .rpt-tag.prog { background: #f0f9ff; color: #0369a1; border-color: #38bdf8; }
-    .rpt-progress-body { display: grid; grid-template-columns: 1fr 220px; gap: 12px; align-items: start; }
-    .rpt-multi-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
-    .rpt-issue-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .rpt-img-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; background: #f8fafc; }
-    .rpt-img-box img { max-width: 100%; max-height: 175px; object-fit: contain; display: block; margin: 0 auto; }
+    .rpt-progress-body { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-progress-text { flex: 1; min-width: 0; page-break-after: avoid; break-after: avoid; }
+    .rpt-progress-single-photo { width: 220px; flex-shrink: 0; }
+    .rpt-multi-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .rpt-multi-photos .rpt-img-box { width: calc(50% - 4px); page-break-inside: avoid; break-inside: avoid; }
+    .rpt-issue-photos { display: flex; gap: 10px; margin-top: 8px; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-issue-col { flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; background: #f8fafc; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-issue-col-grid { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .rpt-issue-col-grid img { max-width: 100%; max-height: 150px; object-fit: contain; display: block; margin: 0 auto; }
+    .rpt-issue-col-grid.multi img { width: calc(50% - 3px); max-height: 125px; }
+    .rpt-img-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; background: #f8fafc; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-img-box img { max-width: 100%; max-height: 150px; object-fit: contain; display: block; margin: 0 auto; }
+    .rpt-card.page-per-record .rpt-img-box img, .rpt-card.page-per-record .rpt-issue-col-grid img { max-height: 215px; }
     .rpt-img-cap { font-size: 11px; color: #475569; margin-top: 4px; font-weight: 600; }
-    .rpt-sign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; page-break-inside: avoid; break-inside: avoid; }
-    .rpt-sign-box { border: 1px solid #94a3b8; height: 72px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #334155; }
+    .rpt-sign-grid { display: flex; gap: 12px; margin-top: 20px; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-sign-box { flex: 1; border: 1px solid #94a3b8; height: 70px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #334155; }
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
       body { background: #fff; padding: 0; }
@@ -3378,9 +4085,10 @@
       function buildUnifiedJsonBackupObject() {
         const proj = getCurrentProject();
         return {
-          unifiedSchemaVersion: '3.0',
+          unifiedSchemaVersion: '3.1',
           exportedAt: new Date().toISOString(),
           currentProjectId: masterDB.currentProjectId,
+          phraseGroups: masterDB.phraseGroups,
           project: proj,
           allProjects: masterDB.projects
         };
@@ -3505,6 +4213,10 @@
           let importedCount = 0;
           let targetProjectId = null;
 
+          if (Array.isArray(data.phraseGroups) && data.phraseGroups.length > 0) {
+            masterDB.phraseGroups = data.phraseGroups;
+          }
+
           if (Array.isArray(data.allProjects) && data.allProjects.length > 0) {
             data.allProjects.forEach((p) => {
               const norm = normalizeProjectObject(p);
@@ -3592,6 +4304,11 @@
           return;
         }
 
+        const galleryItems = list.map((im, i) => ({
+          url: im.dataUrl,
+          caption: `${im.name || `底圖 #${i + 1}`} (${i + 1}/${list.length})`
+        }));
+
         list.forEach((im, idx) => {
           const item = document.createElement('div');
           item.className = 'thumb-item';
@@ -3600,7 +4317,7 @@
             <img src="${im.dataUrl}" alt="${im.name || ''}" />
             <button type="button" class="thumb-del" title="移除此張圖面">✕</button>
           `;
-          item.querySelector('img').addEventListener('click', () => openLightbox(im.dataUrl, im.name || `圖面 #${idx + 1}`));
+          item.querySelector('img').addEventListener('click', () => openLightboxGallery(galleryItems, idx));
           item.querySelector('.thumb-del').addEventListener('click', () => {
             list.splice(idx, 1);
             renderFpModalPreviewGrid();
@@ -3609,11 +4326,64 @@
         });
       }
 
+      function renderLightboxCurrentSlide() {
+        const items = masterDB.lightbox.items || [];
+        if (items.length === 0) return;
+        const idx = ((masterDB.lightbox.index % items.length) + items.length) % items.length;
+        masterDB.lightbox.index = idx;
+        const cur = items[idx];
+
+        document.getElementById('lightboxTitle').textContent = cur.caption || '影像檢視';
+        document.getElementById('lightboxImg').src = cur.url;
+
+        const counterEl = document.getElementById('lightboxCounterBadge');
+        if (counterEl) {
+          counterEl.textContent = `${idx + 1} / ${items.length}`;
+        }
+
+        const prevBtn = document.getElementById('btnLightboxPrev');
+        const nextBtn = document.getElementById('btnLightboxNext');
+        const showNav = items.length > 1;
+        if (prevBtn) prevBtn.classList.toggle('hidden', !showNav);
+        if (nextBtn) nextBtn.classList.toggle('hidden', !showNav);
+
+        const strip = document.getElementById('lightboxThumbStrip');
+        if (strip) {
+          strip.innerHTML = '';
+          if (items.length > 1) {
+            items.forEach((it, i) => {
+              const th = document.createElement('div');
+              th.className = `card-carousel-thumb ${i === idx ? 'active' : ''}`;
+              th.title = it.caption || `相片 ${i + 1}`;
+              th.innerHTML = `<img src="${it.url}" alt="" />`;
+              th.addEventListener('click', () => {
+                masterDB.lightbox.index = i;
+                renderLightboxCurrentSlide();
+              });
+              strip.appendChild(th);
+            });
+          }
+        }
+      }
+
+      function stepLightboxSlide(delta) {
+        const items = masterDB.lightbox.items || [];
+        if (items.length <= 1) return;
+        masterDB.lightbox.index = (masterDB.lightbox.index + delta + items.length) % items.length;
+        renderLightboxCurrentSlide();
+      }
+
+      function openLightboxGallery(items, startIndex = 0) {
+        if (!Array.isArray(items) || items.length === 0) return;
+        masterDB.lightbox.items = items;
+        masterDB.lightbox.index = startIndex;
+        renderLightboxCurrentSlide();
+        document.getElementById('lightboxModal').classList.remove('hidden');
+      }
+
       function openLightbox(imgUrl, title) {
         if (!imgUrl) return;
-        document.getElementById('lightboxTitle').textContent = title || '影像檢視';
-        document.getElementById('lightboxImg').src = imgUrl;
-        document.getElementById('lightboxModal').classList.remove('hidden');
+        openLightboxGallery([{ url: imgUrl, caption: title || '影像檢視' }], 0);
       }
 
       /* ==================== 12. Event Listeners & Real-Time Auto-Save Binding ==================== */
@@ -3783,13 +4553,102 @@
           renderVisualCalendarAndFloorChips();
         });
 
-        // Right Zone Filters
+        // Right Zone Filters & Record Dialog Trigger Buttons
         ['filterOnlyOpen', 'filterTrade'].forEach((id) => {
           document.getElementById(id).addEventListener('change', renderRightCategorizedZone);
         });
         document.getElementById('filterKeyword').addEventListener('input', renderRightCategorizedZone);
 
-        // Inline Form Live Auto-Save Draft Binding (Every Keystroke & Selection Saved Immediately)
+        ['btnTopAddProgress', 'btnCalAddProgress', 'btnZoneAddProgress'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', () => openRecordDialogModal({ type: 'progress' }));
+        });
+        ['btnTopAddIssue', 'btnCalAddIssue', 'btnZoneAddIssue'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', () => openRecordDialogModal({ type: 'issue' }));
+        });
+
+        document.getElementById('btnCloseRecordModal').addEventListener('click', closeRecordDialogModal);
+        document.getElementById('recordModal').addEventListener('click', (e) => {
+          if (e.target.id === 'recordModal') closeRecordDialogModal();
+        });
+
+        // Customizable Phrase Groups & Phrase Items Management (Feature A)
+        document.getElementById('btnTogglePhraseManage').addEventListener('click', () => {
+          masterDB.phraseManageOpen = !masterDB.phraseManageOpen;
+          renderQuickPhrases();
+        });
+
+        document.getElementById('btnAddPhraseItem').addEventListener('click', () => {
+          ensureValidPhraseGroups();
+          const inp = document.getElementById('inputNewPhraseItem');
+          const text = inp.value.trim();
+          if (!text) return;
+          const activeGrp = masterDB.phraseGroups.find((g) => g.id === masterDB.activePhraseGroupId) || masterDB.phraseGroups[0];
+          if (!activeGrp.items.includes(text)) {
+            activeGrp.items.push(text);
+          }
+          inp.value = '';
+          commitMasterDB(true);
+          renderQuickPhrases();
+          showToast(`已將「${text}」加入【${activeGrp.name}】群組`);
+        });
+
+        document.getElementById('inputNewPhraseItem').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('btnAddPhraseItem').click();
+          }
+        });
+
+        document.getElementById('btnAddPhraseGroup').addEventListener('click', () => {
+          ensureValidPhraseGroups();
+          const inp = document.getElementById('inputNewPhraseGroup');
+          const name = inp.value.trim();
+          if (!name) {
+            alert('請先輸入新群組名稱');
+            return;
+          }
+          const newGrp = {
+            id: genId('grp'),
+            name,
+            items: []
+          };
+          masterDB.phraseGroups.push(newGrp);
+          masterDB.activePhraseGroupId = newGrp.id;
+          inp.value = '';
+          commitMasterDB(true);
+          renderQuickPhrases();
+          showToast(`✔ 已新增文字群組【${name}】`);
+        });
+
+        document.getElementById('btnRenamePhraseGroup').addEventListener('click', () => {
+          ensureValidPhraseGroups();
+          const activeGrp = masterDB.phraseGroups.find((g) => g.id === masterDB.activePhraseGroupId);
+          if (!activeGrp) return;
+          const newName = prompt('請輸入新的群組名稱：', activeGrp.name);
+          if (!newName || !newName.trim()) return;
+          activeGrp.name = newName.trim();
+          commitMasterDB(true);
+          renderQuickPhrases();
+          showToast(`已更新群組名稱為【${activeGrp.name}】`);
+        });
+
+        document.getElementById('btnDeletePhraseGroup').addEventListener('click', () => {
+          ensureValidPhraseGroups();
+          if (masterDB.phraseGroups.length <= 1) {
+            alert('請至少保留一個常用文字群組');
+            return;
+          }
+          const activeGrp = masterDB.phraseGroups.find((g) => g.id === masterDB.activePhraseGroupId);
+          if (!activeGrp) return;
+          if (!confirm(`確定要刪除群組【${activeGrp.name}】及其內含的 ${activeGrp.items.length} 個常用文字嗎？`)) return;
+          masterDB.phraseGroups = masterDB.phraseGroups.filter((g) => g.id !== activeGrp.id);
+          masterDB.activePhraseGroupId = masterDB.phraseGroups[0].id;
+          commitMasterDB(true);
+          renderQuickPhrases();
+          showToast(`已刪除群組【${activeGrp.name}】`);
+        });
+
+        // Dialog Form Live Auto-Save Draft Binding (Every Keystroke & Selection Saved Immediately)
         document.getElementById('btnTypeProgress').addEventListener('click', () => {
           masterDB.draft.type = 'progress';
           commitMasterDB();
@@ -3854,9 +4713,7 @@
         });
 
         document.getElementById('btnCancelEditRecord').addEventListener('click', () => {
-          masterDB.draft = createEmptyDraft(masterDB.selectedDate || todayISO());
-          commitMasterDB(true);
-          renderInlineEditorFromDraft();
+          closeRecordDialogModal();
         });
 
         // Photo Upload in Inline Record Form (Immediately converted to DataURL and saved in draft)
@@ -4002,6 +4859,8 @@
           masterDB.selectedDate = date;
           masterDB.draft = createEmptyDraft(date);
           masterDB.draft.type = type;
+          masterDB.recordModalOpen = false;
+          document.getElementById('recordModal').classList.add('hidden');
 
           await commitMasterDB(true);
           renderAll();
@@ -4097,11 +4956,50 @@
           showToast(`✔ 已儲存「${floor}」底圖群組並同步更新關聯紀錄`);
         });
 
-        // Lightbox
+        // Lightbox (Prev / Next Button, Keyboard Arrow Keys & Touch Swipe Navigation)
         document.getElementById('btnCloseLightbox').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
         document.getElementById('lightboxModal').addEventListener('click', (e) => {
           if (e.target.id === 'lightboxModal') document.getElementById('lightboxModal').classList.add('hidden');
         });
+        document.getElementById('btnLightboxPrev').addEventListener('click', (e) => {
+          e.stopPropagation();
+          stepLightboxSlide(-1);
+        });
+        document.getElementById('btnLightboxNext').addEventListener('click', (e) => {
+          e.stopPropagation();
+          stepLightboxSlide(1);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const lbModal = document.getElementById('lightboxModal');
+          if (lbModal && !lbModal.classList.contains('hidden')) {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              stepLightboxSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              stepLightboxSlide(1);
+            } else if (e.key === 'Escape') {
+              lbModal.classList.add('hidden');
+            }
+          }
+        });
+
+        let lbTouchStartX = 0;
+        const lbStage = document.getElementById('lightboxStage');
+        if (lbStage) {
+          lbStage.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) lbTouchStartX = e.touches[0].clientX;
+          }, { passive: true });
+          lbStage.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length === 1) {
+              const dx = e.changedTouches[0].clientX - lbTouchStartX;
+              if (Math.abs(dx) > 42) {
+                stepLightboxSlide(dx < 0 ? 1 : -1);
+              }
+            }
+          }, { passive: true });
+        }
 
         // Exports & JSON Backup/Restore
         document.getElementById('btnExportFolder').addEventListener('click', exportProjectToDesktopDirectory);
@@ -4117,8 +5015,8 @@
           if (f) importUnifiedJsonFile(f);
         });
 
-        ['rptStartDate', 'rptEndDate', 'rptContentScope', 'rptIssueFilter'].forEach((id) => {
-          document.getElementById(id).addEventListener('change', renderReportPreview);
+        ['rptStartDate', 'rptEndDate', 'rptContentScope', 'rptIssueFilter', 'rptPageBreakMode'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('change', renderReportPreview);
         });
 
         document.getElementById('btnPrintPdf').addEventListener('click', () => {
@@ -4160,6 +5058,13 @@
           masterDB.activeCategory = savedMaster.activeCategory || 'all';
           masterDB.floorFilter = savedMaster.floorFilter || 'ALL';
           masterDB.calendarCollapsed = Boolean(savedMaster.calendarCollapsed);
+          masterDB.recordModalOpen = Boolean(savedMaster.recordModalOpen);
+          if (Array.isArray(savedMaster.phraseGroups) && savedMaster.phraseGroups.length > 0) {
+            masterDB.phraseGroups = savedMaster.phraseGroups;
+          }
+          if (savedMaster.activePhraseGroupId) {
+            masterDB.activePhraseGroupId = savedMaster.activePhraseGroupId;
+          }
           if (savedMaster.draft) {
             masterDB.draft = { ...createEmptyDraft(masterDB.selectedDate), ...savedMaster.draft };
           }
@@ -4178,6 +5083,15 @@
           const rawMirror = localStorage.getItem(LOCAL_DRAFT_KEY);
           if (rawMirror) {
             const parsed = JSON.parse(rawMirror);
+            if (typeof parsed.recordModalOpen === 'boolean') {
+              masterDB.recordModalOpen = parsed.recordModalOpen;
+            }
+            if (Array.isArray(parsed.phraseGroups) && parsed.phraseGroups.length > 0) {
+              masterDB.phraseGroups = parsed.phraseGroups;
+            }
+            if (parsed.activePhraseGroupId) {
+              masterDB.activePhraseGroupId = parsed.activePhraseGroupId;
+            }
             if (parsed && parsed.draft) {
               masterDB.draft = {
                 ...masterDB.draft,
@@ -4194,6 +5108,7 @@
           }
         } catch (_) {}
 
+        renderQuickPhrases();
         renderAll();
 
         // If no projects exist yet, prompt New Project Modal
