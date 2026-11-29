@@ -1411,6 +1411,11 @@
       break-inside: avoid;
       background: #ffffff;
     }
+    /* When a record has 3+ photos (multiple rows), allow the outer card to span across pages while locking each 2-photo row inside .rpt-photo-pair-row so NO photo is ever sliced in half */
+    .rpt-card.multi-row-record {
+      page-break-inside: auto;
+      break-inside: auto;
+    }
     .rpt-card.page-per-record {
       page-break-before: always;
       break-before: page;
@@ -1421,6 +1426,14 @@
     }
     .rpt-keep-together {
       display: block;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .rpt-photo-pair-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -1513,7 +1526,7 @@
       page-break-inside: avoid;
       break-inside: avoid;
     }
-    .rpt-img-box img { max-width: 100%; max-height: 150px; object-fit: contain; display: block; margin: 0 auto; }
+    .rpt-img-box img { max-width: 100%; max-height: 148px; object-fit: contain; display: block; margin: 0 auto; }
     .rpt-card.page-per-record .rpt-img-box img,
     .rpt-card.page-per-record .rpt-issue-col-grid img {
       max-height: 215px;
@@ -1521,6 +1534,100 @@
     .rpt-img-cap { font-size: 11px; color: #475569; margin-top: 4px; font-weight: 600; }
     .rpt-sign-grid { display: flex; gap: 12px; margin-top: 20px; page-break-inside: avoid; break-inside: avoid; }
     .rpt-sign-box { flex: 1; border: 1px solid #94a3b8; height: 70px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #334155; }
+
+    /* Density Option ②: 緊湊省紙（字體與間距微縮，首頁可完整容納 3 排 6 張照片不切半） */
+    .a4-paper.density-compact {
+      padding: 10mm 12mm;
+    }
+    .a4-paper.density-compact .rpt-header {
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .a4-paper.density-compact .rpt-title {
+      font-size: 16.5px;
+      margin-bottom: 2px;
+    }
+    .a4-paper.density-compact .rpt-subtitle {
+      font-size: 11px;
+    }
+    .a4-paper.density-compact .rpt-summary-table {
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+    .a4-paper.density-compact .rpt-summary-table th,
+    .a4-paper.density-compact .rpt-summary-table td {
+      padding: 4px 8px;
+    }
+    .a4-paper.density-compact .rpt-section-title {
+      font-size: 13px;
+      padding: 4px 8px;
+      margin: 8px 0 6px 0;
+    }
+    .a4-paper.density-compact .rpt-card {
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
+    .a4-paper.density-compact .rpt-card-head {
+      font-size: 11px;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+    .a4-paper.density-compact .rpt-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+    }
+    .a4-paper.density-compact .rpt-photo-pair-row {
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .a4-paper.density-compact .rpt-img-box {
+      padding: 3px;
+    }
+    .a4-paper.density-compact .rpt-img-box img,
+    .a4-paper.density-compact .rpt-issue-col-grid img {
+      max-height: 116px;
+    }
+    .a4-paper.density-compact .rpt-issue-col-grid.multi img {
+      max-height: 102px;
+    }
+    .a4-paper.density-compact .rpt-img-cap {
+      font-size: 10px;
+      margin-top: 2px;
+    }
+    .a4-paper.density-compact .rpt-sign-grid {
+      margin-top: 12px;
+    }
+    .a4-paper.density-compact .rpt-sign-box {
+      height: 56px;
+      font-size: 11px;
+    }
+
+    /* Density Option ③: 大字大圖（字體與照片放大，適合長輩或業主簡報閱讀，每排獨立防切半） */
+    .a4-paper.density-large .rpt-title {
+      font-size: 22px;
+    }
+    .a4-paper.density-large .rpt-subtitle {
+      font-size: 13.5px;
+    }
+    .a4-paper.density-large .rpt-summary-table {
+      font-size: 13.5px;
+    }
+    .a4-paper.density-large .rpt-section-title {
+      font-size: 16.5px;
+    }
+    .a4-paper.density-large .rpt-card-head {
+      font-size: 14px;
+    }
+    .a4-paper.density-large .rpt-tag {
+      font-size: 12px;
+    }
+    .a4-paper.density-large .rpt-img-box img,
+    .a4-paper.density-large .rpt-issue-col-grid img {
+      max-height: 182px;
+    }
+    .a4-paper.density-large .rpt-img-cap {
+      font-size: 12.5px;
+    }
 
     /* ==================== 12. Modals & Lightbox ==================== */
     .modal-backdrop {
@@ -1850,6 +1957,14 @@
                   <select id="rptPageBreakMode" class="pm-select">
                     <option value="compact" selected>🛡️ 模式 A：自動緊湊防斷頁（標題與照片強制同頁）</option>
                     <option value="single">📄 模式 B：一筆紀錄獨立一頁 A4（大圖清晰不跨頁）</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">A4 報告字體與照片版面密度（方案 2）</label>
+                  <select id="rptDensityMode" class="pm-select">
+                    <option value="compact" selected>② 緊湊省紙（字體與照片微縮，首頁完整容納 3 排 6 張不切半）</option>
+                    <option value="standard">① 標準清晰（首頁容納 2 排 4 張、次頁 4 排 8 張，超出整排移次頁）</option>
+                    <option value="large">③ 大字大圖（適合長輩或業主簡報閱讀，每排獨立防切半）</option>
                   </select>
                 </div>
               </div>
@@ -3695,6 +3810,7 @@
         const scope = document.getElementById('rptContentScope').value || 'both';
         const issueFilter = document.getElementById('rptIssueFilter').value || 'all';
         const pageBreakMode = document.getElementById('rptPageBreakMode')?.value || 'compact';
+        const densityMode = document.getElementById('rptDensityMode')?.value || 'compact';
 
         const inRange = recs.filter((r) => r.date >= start && r.date <= end);
         const progressList = inRange
@@ -3710,7 +3826,7 @@
           })
           .sort((a, b) => (a.issueCode || '').localeCompare(b.issueCode || ''));
 
-        return { start, end, scope, pageBreakMode, progressList, allIssuesInRange, filteredIssues };
+        return { start, end, scope, pageBreakMode, densityMode, progressList, allIssuesInRange, filteredIssues };
       }
 
       function buildReportInnerHtml(proj, data) {
@@ -3718,6 +3834,11 @@
         const closedIssues = data.allIssuesInRange.filter((r) => r.issueStatus === '已結案').length;
         const rateStr = totalIssues === 0 ? '100% (0/0)' : `${Math.round((closedIssues / totalIssues) * 100)}% (已結案 ${closedIssues} / 總計 ${totalIssues})`;
         const isSinglePerPage = data.pageBreakMode === 'single';
+        const isCompactDensity = data.densityMode === 'compact';
+        const isLargeDensity = data.densityMode === 'large';
+        const bodyTitleSize = isCompactDensity ? '12px' : (isLargeDensity ? '14.5px' : '13.5px');
+        const bodyNoteSize = isCompactDensity ? '11px' : (isLargeDensity ? '13.5px' : '12.5px');
+        const bodyMetaSize = isCompactDensity ? '10.5px' : (isLargeDensity ? '12px' : '11.5px');
         let renderedCardCount = 0;
 
         const reportTypeTitle = data.scope === 'progress'
@@ -3735,11 +3856,34 @@
         const renderProgressCardHtml = (p, idx) => {
           const isFirstOverall = renderedCardCount === 0;
           renderedCardCount++;
-          const pageCls = isSinglePerPage ? `page-per-record ${isFirstOverall ? 'first-in-report' : ''}` : '';
           const imgUrls = getRecordPhotos(p, 'before');
           const isMulti = imgUrls.length > 1;
+          const isMultiRow = imgUrls.length > 2;
+          const pageCls = [
+            isSinglePerPage ? `page-per-record ${isFirstOverall ? 'first-in-report' : ''}` : '',
+            isMultiRow ? 'multi-row-record' : ''
+          ].filter(Boolean).join(' ');
           const firstRowImgs = imgUrls.slice(0, 2);
           const extraImgs = imgUrls.slice(2);
+
+          // Group remaining photos (from #3 onwards) into strict 2-photo rows (.rpt-photo-pair-row) so the browser NEVER cuts a row in half across pages
+          const extraPairRowsHtml = [];
+          for (let rIdx = 0; rIdx < extraImgs.length; rIdx += 2) {
+            const pair = extraImgs.slice(rIdx, rIdx + 2);
+            extraPairRowsHtml.push(`
+              <div class="rpt-photo-pair-row">
+                ${pair.map((src, offset) => {
+                  const photoNum = rIdx + offset + 3;
+                  return `
+                    <div class="rpt-img-box">
+                      <img src="${src}" alt="施工進度相片 ${photoNum}" />
+                      <div class="rpt-img-cap">進度相片 #${photoNum}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `);
+          }
 
           if (!isMulti) {
             return `
@@ -3751,9 +3895,9 @@
                   </div>
                   <div class="rpt-progress-body">
                     <div class="rpt-progress-text">
-                      <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">施作工項：${p.summary || '--'}</div>
-                      <div style="font-size:12.5px;color:#334155;white-space:pre-wrap;">現場備註：${p.note || '--'}</div>
-                      <div style="font-size:11.5px;color:#64748b;margin-top:4px;">對應底圖：${p.floorplanName || '--'}</div>
+                      <div style="font-weight:700;font-size:${bodyTitleSize};margin-bottom:3px;">施作工項：${p.summary || '--'}</div>
+                      <div style="font-size:${bodyNoteSize};color:#334155;white-space:pre-wrap;">現場備註：${p.note || '--'}</div>
+                      <div style="font-size:${bodyMetaSize};color:#64748b;margin-top:3px;">對應底圖：${p.floorplanName || '--'}</div>
                     </div>
                     <div class="rpt-progress-single-photo">
                       ${imgUrls.length === 1 ? `
@@ -3769,7 +3913,7 @@
             `;
           }
 
-          // Multi-photo progress record: Lock header + text + first row of 2 photos inside .rpt-keep-together so title and photos never split across pages
+          // Multi-photo progress record: Lock header + text + first row of 2 photos inside .rpt-keep-together, and wrap every subsequent pair in .rpt-photo-pair-row (break-inside: avoid)
           return `
             <div class="rpt-card ${pageCls}">
               <div class="rpt-keep-together">
@@ -3777,12 +3921,12 @@
                   <span>#${idx + 1} ｜ 日期：${p.date} ｜ 樓層：${p.floor || '--'} ｜ 工種：${p.trade || '--'}</span>
                   <span class="rpt-tag prog">${p.progressStatus || '施作中'}（附圖 ${imgUrls.length} 張）</span>
                 </div>
-                <div class="rpt-progress-text" style="margin-bottom:6px;">
-                  <div style="font-weight:700;font-size:13.5px;margin-bottom:3px;">施作工項：${p.summary || '--'}</div>
-                  <div style="font-size:12.5px;color:#334155;white-space:pre-wrap;">現場備註：${p.note || '--'}</div>
-                  <div style="font-size:11.5px;color:#64748b;margin-top:3px;">對應底圖：${p.floorplanName || '--'}</div>
+                <div class="rpt-progress-text" style="margin-bottom:4px;">
+                  <div style="font-weight:700;font-size:${bodyTitleSize};margin-bottom:2px;">施作工項：${p.summary || '--'}</div>
+                  <div style="font-size:${bodyNoteSize};color:#334155;white-space:pre-wrap;">現場備註：${p.note || '--'}</div>
+                  <div style="font-size:${bodyMetaSize};color:#64748b;margin-top:2px;">對應底圖：${p.floorplanName || '--'}</div>
                 </div>
-                <div class="rpt-multi-photos">
+                <div class="rpt-photo-pair-row">
                   ${firstRowImgs.map((src, i) => `
                     <div class="rpt-img-box">
                       <img src="${src}" alt="施工進度相片 ${i + 1}" />
@@ -3791,16 +3935,7 @@
                   `).join('')}
                 </div>
               </div>
-              ${extraImgs.length > 0 ? `
-                <div class="rpt-multi-photos">
-                  ${extraImgs.map((src, i) => `
-                    <div class="rpt-img-box">
-                      <img src="${src}" alt="施工進度相片 ${i + 3}" />
-                      <div class="rpt-img-cap">進度相片 #${i + 3}</div>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
+              ${extraPairRowsHtml.join('')}
             </div>
           `;
         };
@@ -3928,6 +4063,7 @@
           return;
         }
         const data = getFilteredReportData();
+        paper.className = `a4-paper density-${data.densityMode || 'compact'}`;
         paper.innerHTML = buildReportInnerHtml(proj, data);
       }
 
@@ -3935,6 +4071,7 @@
         const proj = getCurrentProject();
         const data = getFilteredReportData();
         const reportBodyHtml = buildReportInnerHtml(proj, data);
+        const densityClass = `density-${data.densityMode || 'compact'}`;
         const typeSuffix = data.scope === 'progress'
           ? 'A4施工進度報告'
           : (data.scope === 'issues' ? 'A4缺失改善報告' : 'A4完整工程報告');
@@ -3963,9 +4100,11 @@
     .rpt-section-title { font-size: 15px; font-weight: 800; background: #e2e8f0; padding: 6px 10px; border-left: 4px solid #0284c7; margin: 16px 0 8px 0; page-break-inside: avoid; break-inside: avoid; page-break-after: avoid; break-after: avoid; }
     .rpt-section-lead-group { display: block; page-break-inside: avoid; break-inside: avoid; }
     .rpt-card { display: block; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; background: #ffffff; }
+    .rpt-card.multi-row-record { page-break-inside: auto; break-inside: auto; }
     .rpt-card.page-per-record { page-break-before: always; break-before: page; }
     .rpt-card.first-in-report.page-per-record { page-break-before: auto; break-before: auto; }
     .rpt-keep-together { display: block; page-break-inside: avoid; break-inside: avoid; }
+    .rpt-photo-pair-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; page-break-inside: avoid; break-inside: avoid; }
     .rpt-card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; page-break-after: avoid; break-after: avoid; }
     .rpt-tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; border: 1px solid #94a3b8; }
     .rpt-tag.open { background: #fef2f2; color: #b91c1c; border-color: #f87171; }
@@ -3982,13 +4121,38 @@
     .rpt-issue-col-grid img { max-width: 100%; max-height: 150px; object-fit: contain; display: block; margin: 0 auto; }
     .rpt-issue-col-grid.multi img { width: calc(50% - 3px); max-height: 125px; }
     .rpt-img-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; background: #f8fafc; page-break-inside: avoid; break-inside: avoid; }
-    .rpt-img-box img { max-width: 100%; max-height: 150px; object-fit: contain; display: block; margin: 0 auto; }
+    .rpt-img-box img { max-width: 100%; max-height: 148px; object-fit: contain; display: block; margin: 0 auto; }
     .rpt-card.page-per-record .rpt-img-box img, .rpt-card.page-per-record .rpt-issue-col-grid img { max-height: 215px; }
     .rpt-img-cap { font-size: 11px; color: #475569; margin-top: 4px; font-weight: 600; }
     .rpt-sign-grid { display: flex; gap: 12px; margin-top: 20px; page-break-inside: avoid; break-inside: avoid; }
     .rpt-sign-box { flex: 1; border: 1px solid #94a3b8; height: 70px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #334155; }
+    .a4-paper.density-compact { padding: 10mm 12mm; }
+    .a4-paper.density-compact .rpt-header { padding-bottom: 6px; margin-bottom: 8px; }
+    .a4-paper.density-compact .rpt-title { font-size: 16.5px; margin-bottom: 2px; }
+    .a4-paper.density-compact .rpt-subtitle { font-size: 11px; }
+    .a4-paper.density-compact .rpt-summary-table { margin-bottom: 8px; font-size: 11px; }
+    .a4-paper.density-compact .rpt-summary-table th, .a4-paper.density-compact .rpt-summary-table td { padding: 4px 8px; }
+    .a4-paper.density-compact .rpt-section-title { font-size: 13px; padding: 4px 8px; margin: 8px 0 6px 0; }
+    .a4-paper.density-compact .rpt-card { padding: 7px 10px; margin-bottom: 8px; }
+    .a4-paper.density-compact .rpt-card-head { font-size: 11px; padding-bottom: 4px; margin-bottom: 5px; }
+    .a4-paper.density-compact .rpt-tag { font-size: 10px; padding: 1px 5px; }
+    .a4-paper.density-compact .rpt-photo-pair-row { gap: 6px; margin-top: 5px; }
+    .a4-paper.density-compact .rpt-img-box { padding: 3px; }
+    .a4-paper.density-compact .rpt-img-box img, .a4-paper.density-compact .rpt-issue-col-grid img { max-height: 116px; }
+    .a4-paper.density-compact .rpt-issue-col-grid.multi img { max-height: 102px; }
+    .a4-paper.density-compact .rpt-img-cap { font-size: 10px; margin-top: 2px; }
+    .a4-paper.density-compact .rpt-sign-grid { margin-top: 12px; }
+    .a4-paper.density-compact .rpt-sign-box { height: 56px; font-size: 11px; }
+    .a4-paper.density-large .rpt-title { font-size: 22px; }
+    .a4-paper.density-large .rpt-subtitle { font-size: 13.5px; }
+    .a4-paper.density-large .rpt-summary-table { font-size: 13.5px; }
+    .a4-paper.density-large .rpt-section-title { font-size: 16.5px; }
+    .a4-paper.density-large .rpt-card-head { font-size: 14px; }
+    .a4-paper.density-large .rpt-tag { font-size: 12px; }
+    .a4-paper.density-large .rpt-img-box img, .a4-paper.density-large .rpt-issue-col-grid img { max-height: 182px; }
+    .a4-paper.density-large .rpt-img-cap { font-size: 12.5px; }
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff; padding: 0; }
       .toolbar { display: none !important; }
       .a4-paper { width: 100%; min-height: 0; padding: 0; box-shadow: none; }
@@ -4000,7 +4164,7 @@
     <span>📄 ${proj.name} — ${typeSuffix}（可直接列印或另存 PDF）</span>
     <button class="print-btn" onclick="window.print()">🖨️ 列印 / 另存 A4 PDF</button>
   </div>
-  <article class="a4-paper">${reportBodyHtml}</article>
+  <article class="a4-paper ${densityClass}">${reportBodyHtml}</article>
 </body>
 </html>`
         };
@@ -5094,7 +5258,7 @@
           if (f) importUnifiedJsonFile(f);
         });
 
-        ['rptStartDate', 'rptEndDate', 'rptContentScope', 'rptIssueFilter', 'rptPageBreakMode'].forEach((id) => {
+        ['rptStartDate', 'rptEndDate', 'rptContentScope', 'rptIssueFilter', 'rptPageBreakMode', 'rptDensityMode'].forEach((id) => {
           document.getElementById(id)?.addEventListener('change', renderReportPreview);
         });
 
