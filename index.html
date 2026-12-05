@@ -989,6 +989,33 @@
       touch-action: pan-y;
     }
 
+    .lightbox-stage.tag-editor-open {
+      min-height: min(190px, 38dvh);
+      max-height: 46dvh;
+    }
+
+    .lightbox-meta-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 22px;
+      padding: 2px 4px;
+    }
+
+    .lightbox-tag-editor {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .lightbox-nav-btn {
       position: absolute;
       top: 50%;
@@ -2172,7 +2199,7 @@
         </div>
         <div class="field-group">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <label class="field-label">此樓層已收納的 CAD 圖面（點擊底部標籤可改單張標籤，點 ✕ 移除）</label>
+            <label class="field-label">此樓層已收納的 CAD 圖面（點擊縮圖進大圖預覽即可「＋貼標籤」，點 ✕ 移除）</label>
             <span id="fpBatchCountBadge" class="badge badge-progress">共 0 張圖面</span>
           </div>
           <div id="fpImagesPreviewGrid" class="thumb-grid"></div>
@@ -2340,7 +2367,7 @@
         <div class="form-row-2">
           <div class="field-group">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <label class="field-label" id="lblBeforePhoto">進度相片 / 改善前相片 (可複選，點縮圖底部可改樓層)</label>
+              <label class="field-label" id="lblBeforePhoto">進度相片 / 改善前相片 (可複選，點縮圖進大圖即可貼標籤)</label>
               <span id="beforePhotoStateText" style="font-size:11px;font-weight:700;color:var(--accent-bright);">已選 0 張</span>
             </div>
             <input type="file" id="recBeforeFileInput" accept="image/*" multiple class="pm-input" />
@@ -2366,22 +2393,50 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: 大圖檢視器（支援上一張 / 下一張連續瀏覽、鍵盤方向鍵與滑動） ==================== -->
+  <!-- ==================== MODAL 4: 大圖檢視器（支援上一張 / 下一張連續瀏覽、＋貼標籤、鍵盤方向鍵與滑動） ==================== -->
   <div id="lightboxModal" class="modal-backdrop hidden no-print">
     <div class="modal-card" style="max-width:940px;">
       <div class="modal-header">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 id="lightboxTitle" class="modal-title">影像檢視</h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1;">
+          <h3 id="lightboxTitle" class="modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">影像檢視</h3>
           <span id="lightboxCounterBadge" class="badge badge-progress">1 / 1</span>
         </div>
-        <button type="button" id="btnCloseLightbox" class="btn-secondary btn-xs">✕</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" id="btnLightboxToggleTag" class="btn-primary btn-xs hidden" title="為目前預覽的照片貼上樓層或自定義標籤">🏷️ ＋貼標籤</button>
+          <button type="button" id="btnCloseLightbox" class="btn-secondary btn-xs">✕</button>
+        </div>
       </div>
       <div class="modal-body" style="background:#020617;align-items:center;gap:8px;">
         <div id="lightboxStage" class="lightbox-stage">
           <button type="button" id="btnLightboxPrev" class="lightbox-nav-btn prev" title="上一張相片 (鍵盤 ←)">◀</button>
-          <img id="lightboxImg" alt="預覽大圖" style="max-width:100%;max-height:70dvh;object-fit:contain;border-radius:6px;" />
+          <img id="lightboxImg" alt="預覽大圖" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;" />
           <button type="button" id="btnLightboxNext" class="lightbox-nav-btn next" title="下一張相片 (鍵盤 →)">▶</button>
         </div>
+
+        <!-- Current Photo Floor & Tags Badges -->
+        <div id="lightboxMetaBadges" class="lightbox-meta-bar"></div>
+
+        <!-- Collapsible Mobile-First Tag & Floor Editor inside Photo Preview -->
+        <div id="lightboxTagEditor" class="lightbox-tag-editor hidden">
+          <div id="lbEditNameRow" class="batch-meta-row hidden">
+            <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">圖面名稱：</span>
+            <input type="text" id="lbImageNameInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="輸入 CAD 圖面名稱..." />
+          </div>
+          <div id="lbEditFloorRow" class="batch-meta-row">
+            <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">相片樓層：</span>
+            <div id="lbFloorChips" class="batch-meta-row" style="flex:1;"></div>
+            <input type="text" id="lbFloorInput" class="pm-input" style="width:78px;padding:3px 7px;font-size:12px;" placeholder="自訂樓層" />
+          </div>
+          <div class="batch-meta-row">
+            <span style="font-size:11.5px;font-weight:800;color:var(--purple-bright);">自定義標籤：</span>
+            <div id="lbTagChips" class="batch-meta-row" style="flex:1;"></div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="lbNewTagInput" class="pm-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱並加入（與畫布共用）..." />
+            <button type="button" id="btnLbAddTag" class="btn-primary btn-xs">＋新增並貼上</button>
+          </div>
+        </div>
+
         <div id="lightboxThumbStrip" class="card-carousel-thumbs" style="justify-content:center;max-width:100%;"></div>
       </div>
     </div>
@@ -2770,8 +2825,9 @@
           images: [] // [{ id, name, floor, tags: [], dataUrl, width, height, updatedAt }]
         },
         lightbox: {
-          items: [], // [{ url, caption }]
-          index: 0
+          items: [], // [{ url, caption, floor, tags, target }]
+          index: 0,
+          tagEditorOpen: false
         }
       };
 
@@ -3561,38 +3617,26 @@
           const metaStr = [p.floor, ...(p.tags || []).map((t) => `#${t}`)].filter(Boolean).join(' ');
           return {
             url: p.url,
-            caption: `${isAfter ? '【改善後 After】' : '【進度 / 改善前】'}${metaStr ? ` [${metaStr}] ` : ''}相片 (${i + 1}/${list.length})`
+            floor: p.floor || '',
+            tags: [...(p.tags || [])],
+            caption: `${isAfter ? '【改善後 After】' : '【進度 / 改善前】'}${metaStr ? ` [${metaStr}] ` : ''}相片 (${i + 1}/${list.length})`,
+            target: { kind: 'draftPhoto', stage, photoIndex: i }
           };
         });
 
         list.forEach((photoObj, idx) => {
           const item = document.createElement('div');
           item.className = 'thumb-item';
-          const pillLabel = [photoObj.floor || '未標樓層', ...(photoObj.tags || []).slice(0, 1).map((t) => `#${t}`)].join(' ');
+          const tipMeta = [photoObj.floor, ...(photoObj.tags || []).map((t) => `#${t}`)].filter(Boolean).join(' ');
+          item.title = tipMeta ? `${tipMeta}（點擊大圖預覽可貼標籤）` : '點擊大圖預覽可貼標籤';
           item.innerHTML = `
             <img src="${photoObj.url}" alt="相片 #${idx + 1}" />
             <button type="button" class="thumb-del" title="移除此張相片">✕</button>
-            <div class="thumb-meta-pill" title="點擊修改此張相片的樓層或標籤">${pillLabel}</div>
           `;
           item.querySelector('img').addEventListener('click', () => openLightboxGallery(galleryItems, idx));
           item.querySelector('.thumb-del').addEventListener('click', () => {
             list.splice(idx, 1);
             commitMasterDB();
-            renderDraftPhotoGrid(stage);
-          });
-          item.querySelector('.thumb-meta-pill').addEventListener('click', (e) => {
-            e.stopPropagation();
-            const newFl = prompt('修改此張相片的樓層（例如 4F、5F、R1F）：', photoObj.floor || masterDB.draft.batchFloor || '');
-            if (newFl === null) return;
-            photoObj.floor = newFl.trim().toUpperCase();
-            const newTagsStr = prompt('修改此張相片的標籤（多個標籤請用空白或逗號分隔，可留空）：', (photoObj.tags || []).join(', '));
-            if (newTagsStr !== null) {
-              const parsedTags = newTagsStr.split(/[、,，;\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
-              parsedTags.forEach((t) => addCustomTagGlobal(t));
-              photoObj.tags = parsedTags;
-            }
-            commitMasterDB();
-            renderDraftBatchMetaChips();
             renderDraftPhotoGrid(stage);
           });
           grid.appendChild(item);
@@ -3944,7 +3988,11 @@
             if (images.length === 0) return;
             const galleryItems = images.map((im, i) => ({
               url: im.dataUrl,
-              caption: `${fp.floor} - ${im.name || fp.name} (${i + 1}/${images.length})`
+              name: im.name || fp.name,
+              floor: im.floor || fp.floor || '',
+              tags: Array.isArray(im.tags) ? [...im.tags] : [],
+              caption: `${fp.floor} - ${im.name || fp.name} (${i + 1}/${images.length})`,
+              target: { kind: 'fpImage', fpId: fp.id, imgId: im.id }
             }));
             openLightboxGallery(galleryItems, currentIdx);
           });
@@ -3998,7 +4046,7 @@
           ? `缺失項目 ${rec.issueCode || ''}${rec.assignee ? `（責任工班：${rec.assignee}）` : ''}`
           : (rec.summary || `${rec.floor || ''} ${rec.trade || ''}施工進度`);
 
-        // Build unified continuous photo gallery for this card (Before + After in sequence), retaining each photo's floor & tags
+        // Build unified continuous photo gallery for this card (Before + After in sequence), retaining each photo's floor, tags & raw target index
         const fullCardGallery = [];
         beforeItems.forEach((p, idx) => {
           const metaPrefix = [p.floor, ...(p.tags || []).map((t) => `#${t}`)].filter(Boolean).join(' ');
@@ -4009,10 +4057,11 @@
           fullCardGallery.push({
             url: p.url,
             floor: p.floor || '',
-            tags: p.tags || [],
+            tags: [...(p.tags || [])],
             stage: isIssue ? 'before' : 'progress',
             tagLabel,
-            caption: `${titleText} — 【${tagLabel}】`
+            caption: `${titleText} — 【${tagLabel}】`,
+            target: { kind: 'recordPhoto', recId: rec.id, stage: 'before', photoIndex: idx }
           });
         });
         if (isIssue) {
@@ -4023,10 +4072,11 @@
             fullCardGallery.push({
               url: p.url,
               floor: p.floor || '',
-              tags: p.tags || [],
+              tags: [...(p.tags || [])],
               stage: 'after',
               tagLabel,
-              caption: `${titleText} — 【${tagLabel}】`
+              caption: `${titleText} — 【${tagLabel}】`,
+              target: { kind: 'recordPhoto', recId: rec.id, stage: 'after', photoIndex: idx }
             });
           });
         }
@@ -5058,39 +5108,232 @@
 
         const galleryItems = list.map((im, i) => ({
           url: im.dataUrl,
-          caption: `${im.name || `底圖 #${i + 1}`}${Array.isArray(im.tags) && im.tags.length ? ` [${im.tags.map((t) => `#${t}`).join(' ')}]` : ''} (${i + 1}/${list.length})`
+          name: im.name || `底圖 #${i + 1}`,
+          floor: im.floor || document.getElementById('fpFloorInput')?.value || '',
+          tags: Array.isArray(im.tags) ? [...im.tags] : [],
+          caption: `${im.name || `底圖 #${i + 1}`}${Array.isArray(im.tags) && im.tags.length ? ` [${im.tags.map((t) => `#${t}`).join(' ')}]` : ''} (${i + 1}/${list.length})`,
+          target: { kind: 'tempFpImage', imgIndex: i }
         }));
 
         list.forEach((im, idx) => {
           const item = document.createElement('div');
           item.className = 'thumb-item';
-          item.title = im.name || `圖面 #${idx + 1}`;
-          const tagSummary = Array.isArray(im.tags) && im.tags.length > 0 ? im.tags.map((t) => `#${t}`).join(' ') : '＋貼標籤';
+          const tagHint = Array.isArray(im.tags) && im.tags.length > 0 ? ` [${im.tags.map((t) => `#${t}`).join(' ')}]` : '';
+          item.title = `${im.name || `圖面 #${idx + 1}`}${tagHint}（點擊大圖預覽可貼標籤）`;
           item.innerHTML = `
             <img src="${im.dataUrl}" alt="${im.name || ''}" />
             <button type="button" class="thumb-del" title="移除此張圖面">✕</button>
-            <div class="thumb-meta-pill" title="點擊修改此張 CAD 圖的名稱與標籤">${tagSummary}</div>
           `;
           item.querySelector('img').addEventListener('click', () => openLightboxGallery(galleryItems, idx));
           item.querySelector('.thumb-del').addEventListener('click', () => {
             list.splice(idx, 1);
             renderFpModalPreviewGrid();
           });
-          item.querySelector('.thumb-meta-pill').addEventListener('click', (e) => {
-            e.stopPropagation();
-            const newName = prompt('修改此張 CAD 圖名稱：', im.name || '');
-            if (newName !== null && newName.trim()) im.name = newName.trim();
-            const newTagsStr = prompt('修改此張 CAD 圖標籤（多個標籤用逗號或空白分隔）：', (im.tags || []).join(', '));
-            if (newTagsStr !== null) {
-              const parsed = newTagsStr.split(/[、,，;\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
-              parsed.forEach((t) => addCustomTagGlobal(t));
-              im.tags = parsed;
-            }
-            renderFpModalTagChips();
-            renderFpModalPreviewGrid();
-          });
           grid.appendChild(item);
         });
+      }
+
+      function resolveLightboxTargetData(cur) {
+        if (!cur || !cur.target) return null;
+        const t = cur.target;
+        const proj = getCurrentProject();
+        if (t.kind === 'recordPhoto' && proj) {
+          const rec = proj.records.find((r) => r.id === t.recId);
+          if (!rec) return null;
+          const arrKey = t.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
+          if (!Array.isArray(rec[arrKey]) || !rec[arrKey][t.photoIndex]) return null;
+          rec[arrKey][t.photoIndex] = normalizePhotoItem(rec[arrKey][t.photoIndex]);
+          const photoObj = rec[arrKey][t.photoIndex];
+          return {
+            canEditName: false,
+            canEditFloor: true,
+            name: '',
+            floor: photoObj.floor || '',
+            tags: Array.isArray(photoObj.tags) ? photoObj.tags : [],
+            apply: async ({ floor, tags }) => {
+              if (floor !== undefined) {
+                photoObj.floor = String(floor).trim().toUpperCase();
+                if (photoObj.floor) {
+                  const merged = Array.from(new Set([...parseFloorTokens(rec.floor), photoObj.floor]));
+                  rec.floor = merged.join('、');
+                }
+              }
+              if (Array.isArray(tags)) photoObj.tags = [...tags];
+              cur.floor = photoObj.floor;
+              cur.tags = [...photoObj.tags];
+              await commitMasterDB(true);
+              renderVisualCalendarAndFloorChips();
+              renderRightCategorizedZone();
+              renderCategoryCountsAndVisibility();
+            }
+          };
+        }
+        if (t.kind === 'fpImage' && proj) {
+          const fp = proj.floorplans.find((f) => f.id === t.fpId);
+          const im = fp && Array.isArray(fp.images) ? fp.images.find((x) => x.id === t.imgId) : null;
+          if (!fp || !im) return null;
+          return {
+            canEditName: true,
+            canEditFloor: false,
+            name: im.name || fp.name || '',
+            floor: im.floor || fp.floor || '',
+            tags: Array.isArray(im.tags) ? im.tags : [],
+            apply: async ({ name, tags }) => {
+              if (name !== undefined && name.trim()) im.name = name.trim();
+              if (Array.isArray(tags)) {
+                im.tags = [...tags];
+                fp.tags = Array.from(new Set([...(fp.tags || []), ...tags]));
+              }
+              cur.name = im.name;
+              cur.tags = [...(im.tags || [])];
+              cur.caption = `${fp.floor} - ${im.name || fp.name}`;
+              await commitMasterDB(true);
+              renderVisualCalendarAndFloorChips();
+              renderFloorplanCards();
+            }
+          };
+        }
+        if (t.kind === 'draftPhoto') {
+          const arrKey = t.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
+          if (!Array.isArray(masterDB.draft[arrKey]) || !masterDB.draft[arrKey][t.photoIndex]) return null;
+          masterDB.draft[arrKey][t.photoIndex] = normalizePhotoItem(masterDB.draft[arrKey][t.photoIndex]);
+          const photoObj = masterDB.draft[arrKey][t.photoIndex];
+          return {
+            canEditName: false,
+            canEditFloor: true,
+            name: '',
+            floor: photoObj.floor || '',
+            tags: Array.isArray(photoObj.tags) ? photoObj.tags : [],
+            apply: async ({ floor, tags }) => {
+              if (floor !== undefined) photoObj.floor = String(floor).trim().toUpperCase();
+              if (Array.isArray(tags)) photoObj.tags = [...tags];
+              cur.floor = photoObj.floor;
+              cur.tags = [...photoObj.tags];
+              commitMasterDB();
+              renderDraftBatchMetaChips();
+              renderDraftPhotoGrid(t.stage);
+            }
+          };
+        }
+        if (t.kind === 'tempFpImage') {
+          const im = masterDB.tempFpModal.images[t.imgIndex];
+          if (!im) return null;
+          return {
+            canEditName: true,
+            canEditFloor: false,
+            name: im.name || '',
+            floor: im.floor || document.getElementById('fpFloorInput')?.value || '',
+            tags: Array.isArray(im.tags) ? im.tags : [],
+            apply: async ({ name, tags }) => {
+              if (name !== undefined && name.trim()) im.name = name.trim();
+              if (Array.isArray(tags)) im.tags = [...tags];
+              cur.name = im.name;
+              cur.tags = [...(im.tags || [])];
+              cur.caption = `${im.name || 'CAD 底圖'}`;
+              renderFpModalTagChips();
+              renderFpModalPreviewGrid();
+            }
+          };
+        }
+        return null;
+      }
+
+      function renderLightboxTagEditorUI(cur) {
+        const toggleBtn = document.getElementById('btnLightboxToggleTag');
+        const metaBadges = document.getElementById('lightboxMetaBadges');
+        const editorEl = document.getElementById('lightboxTagEditor');
+        const stageEl = document.getElementById('lightboxStage');
+        const targetInfo = resolveLightboxTargetData(cur);
+
+        if (!targetInfo) {
+          if (toggleBtn) toggleBtn.classList.add('hidden');
+          if (editorEl) editorEl.classList.add('hidden');
+          if (stageEl) stageEl.classList.remove('tag-editor-open');
+          if (metaBadges) metaBadges.innerHTML = '';
+          return;
+        }
+
+        if (toggleBtn) {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.className = masterDB.lightbox.tagEditorOpen ? 'btn-success btn-xs' : 'btn-primary btn-xs';
+          toggleBtn.textContent = masterDB.lightbox.tagEditorOpen ? '✔ 收合標籤區' : '🏷️ ＋貼標籤';
+        }
+
+        // Render always-visible current Floor + Tags summary pills
+        if (metaBadges) {
+          const pills = [];
+          if (targetInfo.floor) pills.push(`<span class="badge badge-progress">${targetInfo.floor}</span>`);
+          (targetInfo.tags || []).forEach((tg) => pills.push(`<span class="fp-tag-pill">#${tg}</span>`));
+          metaBadges.innerHTML = pills.length > 0
+            ? pills.join('')
+            : `<span style="font-size:11.5px;color:var(--text-muted);">尚未貼標籤（點右上角「🏷️ ＋貼標籤」可快速標記）</span>`;
+        }
+
+        if (stageEl) stageEl.classList.toggle('tag-editor-open', masterDB.lightbox.tagEditorOpen);
+        if (!editorEl) return;
+        editorEl.classList.toggle('hidden', !masterDB.lightbox.tagEditorOpen);
+        if (!masterDB.lightbox.tagEditorOpen) return;
+
+        // 1. Optional CAD Image Name Row
+        const nameRow = document.getElementById('lbEditNameRow');
+        const nameInp = document.getElementById('lbImageNameInput');
+        if (nameRow) nameRow.classList.toggle('hidden', !targetInfo.canEditName);
+        if (nameInp && targetInfo.canEditName && document.activeElement !== nameInp) {
+          nameInp.value = targetInfo.name || '';
+        }
+
+        // 2. Floor Chips & Custom Floor Input
+        const floorRow = document.getElementById('lbEditFloorRow');
+        const floorWrap = document.getElementById('lbFloorChips');
+        const floorInp = document.getElementById('lbFloorInput');
+        if (floorRow) floorRow.classList.toggle('hidden', !targetInfo.canEditFloor);
+        if (targetInfo.canEditFloor && floorWrap) {
+          floorWrap.innerHTML = '';
+          const proj = getCurrentProject();
+          const presetFloors = Array.from(new Set([
+            ...getProjectAllFloors(proj),
+            targetInfo.floor || '',
+            '1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'
+          ].filter(Boolean)));
+          const activeFl = String(targetInfo.floor || '').toUpperCase();
+          presetFloors.slice(0, 12).forEach((fl) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `floor-chip ${activeFl === fl ? 'active' : ''}`;
+            b.textContent = fl;
+            b.addEventListener('click', async () => {
+              const nextFl = activeFl === fl ? '' : fl;
+              await targetInfo.apply({ floor: nextFl });
+              renderLightboxTagEditorUI(cur);
+            });
+            floorWrap.appendChild(b);
+          });
+          if (floorInp && document.activeElement !== floorInp) {
+            floorInp.value = targetInfo.floor || '';
+          }
+        }
+
+        // 3. Shared Custom Tag Multi-Select Chips
+        const tagWrap = document.getElementById('lbTagChips');
+        if (tagWrap) {
+          tagWrap.innerHTML = '';
+          const proj = getCurrentProject();
+          const allTags = getProjectAllTags(proj);
+          const curTags = Array.isArray(targetInfo.tags) ? targetInfo.tags : [];
+          allTags.forEach((tg) => {
+            const isSel = curTags.includes(tg);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `tag-chip ${isSel ? 'active' : ''}`;
+            b.textContent = `#${tg}`;
+            b.addEventListener('click', async () => {
+              const nextTags = isSel ? curTags.filter((x) => x !== tg) : [...curTags, tg];
+              await targetInfo.apply({ tags: nextTags });
+              renderLightboxTagEditorUI(cur);
+            });
+            tagWrap.appendChild(b);
+          });
+        }
       }
 
       function renderLightboxCurrentSlide() {
@@ -5113,6 +5356,8 @@
         const showNav = items.length > 1;
         if (prevBtn) prevBtn.classList.toggle('hidden', !showNav);
         if (nextBtn) nextBtn.classList.toggle('hidden', !showNav);
+
+        renderLightboxTagEditorUI(cur);
 
         const strip = document.getElementById('lightboxThumbStrip');
         if (strip) {
@@ -5144,6 +5389,7 @@
         if (!Array.isArray(items) || items.length === 0) return;
         masterDB.lightbox.items = items;
         masterDB.lightbox.index = startIndex;
+        masterDB.lightbox.tagEditorOpen = false;
         renderLightboxCurrentSlide();
         document.getElementById('lightboxModal').classList.remove('hidden');
       }
@@ -5716,10 +5962,56 @@
           showToast(`✔ 已儲存「${floor}」專門 CAD 底圖至共用資料庫（畫布可立即調用）`);
         });
 
-        // Lightbox (Prev / Next Button, Keyboard Arrow Keys & Touch Swipe Navigation)
+        // Lightbox (Prev / Next Button, +Tag Editor, Keyboard Arrow Keys & Touch Swipe Navigation)
         document.getElementById('btnCloseLightbox').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
         document.getElementById('lightboxModal').addEventListener('click', (e) => {
           if (e.target.id === 'lightboxModal') document.getElementById('lightboxModal').classList.add('hidden');
+        });
+        document.getElementById('btnLightboxToggleTag').addEventListener('click', () => {
+          masterDB.lightbox.tagEditorOpen = !masterDB.lightbox.tagEditorOpen;
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          renderLightboxTagEditorUI(cur);
+        });
+        document.getElementById('lbImageNameInput').addEventListener('change', async (e) => {
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          const info = resolveLightboxTargetData(cur);
+          if (info && info.canEditName) {
+            await info.apply({ name: e.target.value });
+            document.getElementById('lightboxTitle').textContent = cur.caption || '影像檢視';
+            showToast('✔ 已更新圖面名稱');
+          }
+        });
+        document.getElementById('lbFloorInput').addEventListener('change', async (e) => {
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          const info = resolveLightboxTargetData(cur);
+          if (info && info.canEditFloor) {
+            await info.apply({ floor: e.target.value });
+            renderLightboxTagEditorUI(cur);
+            showToast('✔ 已更新相片樓層');
+          }
+        });
+        const handleLightboxAddTag = async () => {
+          const inp = document.getElementById('lbNewTagInput');
+          const added = addCustomTagGlobal((inp.value || '').replace(/^#/, ''));
+          if (!added) return;
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          const info = resolveLightboxTargetData(cur);
+          if (info) {
+            const nextTags = info.tags.includes(added) ? info.tags : [...info.tags, added];
+            await info.apply({ tags: nextTags });
+          } else {
+            await commitMasterDB(true);
+          }
+          inp.value = '';
+          renderLightboxTagEditorUI(cur);
+          showToast(`✔ 已貼上標籤 #${added}`);
+        };
+        document.getElementById('btnLbAddTag').addEventListener('click', handleLightboxAddTag);
+        document.getElementById('lbNewTagInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleLightboxAddTag();
+          }
         });
         document.getElementById('btnLightboxPrev').addEventListener('click', (e) => {
           e.stopPropagation();
@@ -5733,6 +6025,11 @@
         document.addEventListener('keydown', (e) => {
           const lbModal = document.getElementById('lightboxModal');
           if (lbModal && !lbModal.classList.contains('hidden')) {
+            const activeTag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            if (activeTag === 'input' || activeTag === 'textarea') {
+              if (e.key === 'Escape') document.activeElement.blur();
+              return;
+            }
             if (e.key === 'ArrowLeft') {
               e.preventDefault();
               stepLightboxSlide(-1);
