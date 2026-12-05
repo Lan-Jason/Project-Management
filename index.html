@@ -2566,6 +2566,10 @@
 
         <div id="lightboxThumbStrip" class="card-carousel-thumbs" style="justify-content:center;max-width:100%;"></div>
       </div>
+      <div class="modal-footer" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <button type="button" id="btnLightboxOpenCanvas" class="btn-primary btn-sm hidden" title="呼叫畫布程式編輯目前預覽的照片，編輯完成後可直接存回">🎨 呼叫畫布編輯此照片</button>
+        <button type="button" id="btnCloseLightboxBottom" class="btn-secondary btn-sm">關閉預覽</button>
+      </div>
     </div>
   </div>
 
@@ -2843,6 +2847,24 @@
             };
             req.onerror = () => reject(req.error);
           });
+        }
+
+        async writeBridgeTempImage(obj) {
+          try {
+            const db = await this.open();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(UNIFIED_STORE, 'readwrite');
+              tx.objectStore(UNIFIED_STORE).put({
+                id: 'BRIDGE_TEMP_IMAGE',
+                updatedAt: Date.now(),
+                payload: obj
+              });
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+            });
+          } catch (e) {
+            console.warn('Write bridge temp image error:', e);
+          }
         }
 
         async readMasterRecord() {
@@ -5630,10 +5652,23 @@
 
       function renderLightboxTagEditorUI(cur) {
         const toggleBtn = document.getElementById('btnLightboxToggleTag');
+        const openCanvasBtn = document.getElementById('btnLightboxOpenCanvas');
         const metaBadges = document.getElementById('lightboxMetaBadges');
         const editorEl = document.getElementById('lightboxTagEditor');
         const stageEl = document.getElementById('lightboxStage');
         const targetInfo = resolveLightboxTargetData(cur);
+
+        if (openCanvasBtn) {
+          if (cur && cur.target) {
+            openCanvasBtn.classList.remove('hidden');
+            const isCadTarget = cur.target.kind === 'fpImage' || cur.target.kind === 'tempFpImage';
+            openCanvasBtn.textContent = isCadTarget
+              ? '🎨 帶入畫布作為 CAD 底圖疊圖'
+              : '🎨 呼叫畫布編輯此照片';
+          } else {
+            openCanvasBtn.classList.add('hidden');
+          }
+        }
 
         if (!targetInfo) {
           if (toggleBtn) toggleBtn.classList.add('hidden');
@@ -6445,8 +6480,101 @@
           showToast(`✔ 已儲存「${floor}」專門 CAD 底圖至共用資料庫（畫布可立即調用）`);
         });
 
-        // Lightbox (Prev / Next Button, +Tag Editor, Keyboard Arrow Keys & Touch Swipe Navigation)
+        // Lightbox (Prev / Next Button, +Tag Editor, Call Canvas Editor, Keyboard Arrow Keys & Touch Swipe Navigation)
         document.getElementById('btnCloseLightbox').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
+        document.getElementById('btnCloseLightboxBottom').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
+        document.getElementById('btnLightboxOpenCanvas').addEventListener('click', async () => {
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          const proj = getCurrentProject();
+          if (!cur || !cur.target || !proj) return;
+          const t = cur.target;
+          const info = resolveLightboxTargetData(cur);
+
+          await commitMasterDB(true);
+
+          if (t.kind === 'recordPhoto') {
+            const rec = proj.records.find((r) => r.id === t.recId);
+            if (!rec) return;
+            localStorage.setItem(CANVAS_BRIDGE_KEY, JSON.stringify({
+              mode: 'edit_record_photo',
+              projectId: proj.id,
+              projectName: proj.name,
+              recId: t.recId,
+              stage: t.stage,
+              photoIndex: t.photoIndex,
+              recordType: rec.type || 'progress',
+              date: rec.date || todayISO(),
+              trade: rec.trade || '基礎燈具安裝',
+              floor: (info && info.floor) || parseFloorTokens(rec.floor)[0] || '',
+              tags: (info && Array.isArray(info.tags)) ? [...info.tags] : [],
+              summary: rec.type === 'issue' ? (rec.issueCode || '缺失紀錄') : (rec.summary || `${rec.floor || ''} ${rec.trade || ''}`),
+              timestamp: Date.now()
+            }));
+            window.location.href = getCadCanvasUrl();
+            return;
+          }
+
+          if (t.kind === 'draftPhoto') {
+            localStorage.setItem(CANVAS_BRIDGE_KEY, JSON.stringify({
+              mode: 'edit_draft_photo',
+              projectId: proj.id,
+              projectName: proj.name,
+              stage: t.stage,
+              photoIndex: t.photoIndex,
+              recordType: masterDB.draft.type || 'progress',
+              date: masterDB.draft.date || todayISO(),
+              trade: masterDB.draft.trade || '基礎燈具安裝',
+              floor: (info && info.floor) || masterDB.draft.batchFloor || '',
+              tags: (info && Array.isArray(info.tags)) ? [...info.tags] : [],
+              summary: masterDB.draft.summary || masterDB.draft.issueCode || '編輯中草稿相片',
+              timestamp: Date.now()
+            }));
+            window.location.href = getCadCanvasUrl();
+            return;
+          }
+
+          // Option 2.A: CAD Floorplan preview opens in Canvas as CAD base (saves to progress/issue record, keeping CAD library clean)
+          if (t.kind === 'fpImage') {
+            const fp = proj.floorplans.find((f) => f.id === t.fpId);
+            const im = fp && Array.isArray(fp.images) ? fp.images.find((x) => x.id === t.imgId) : null;
+            if (!fp || !im) return;
+            localStorage.setItem(CANVAS_BRIDGE_KEY, JSON.stringify({
+              mode: 'use_cad_base',
+              projectId: proj.id,
+              projectName: proj.name,
+              floorplanId: fp.id,
+              imageId: im.id,
+              floor: im.floor || fp.floor,
+              floorplanName: im.name || fp.name,
+              tags: Array.isArray(im.tags) && im.tags.length > 0 ? im.tags : getFloorplanTags(fp),
+              date: masterDB.selectedDate || todayISO(),
+              autoLoadCad: true,
+              timestamp: Date.now()
+            }));
+            window.location.href = getCadCanvasUrl();
+            return;
+          }
+
+          if (t.kind === 'tempFpImage') {
+            await unifiedDB.writeBridgeTempImage({
+              dataUrl: cur.url,
+              name: (info && info.name) || 'CAD 底圖',
+              floor: (info && info.floor) || '1F',
+              tags: (info && Array.isArray(info.tags)) ? [...info.tags] : []
+            });
+            localStorage.setItem(CANVAS_BRIDGE_KEY, JSON.stringify({
+              mode: 'use_temp_cad_base',
+              projectId: proj.id,
+              projectName: proj.name,
+              floor: (info && info.floor) || '1F',
+              floorplanName: (info && info.name) || 'CAD 底圖',
+              tags: (info && Array.isArray(info.tags)) ? [...info.tags] : [],
+              date: masterDB.selectedDate || todayISO(),
+              timestamp: Date.now()
+            }));
+            window.location.href = getCadCanvasUrl();
+          }
+        });
         document.getElementById('lightboxModal').addEventListener('click', (e) => {
           if (e.target.id === 'lightboxModal') document.getElementById('lightboxModal').classList.add('hidden');
         });
