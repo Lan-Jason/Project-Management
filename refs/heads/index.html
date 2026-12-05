@@ -680,6 +680,43 @@
       border-color: #a78bfa;
     }
 
+    .floor-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border-light);
+    }
+
+    .floor-chip-wrap.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+    }
+
+    .floor-chip-wrap .floor-chip-main {
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: var(--text-sub);
+    }
+
+    .floor-chip-wrap.active .floor-chip-main {
+      color: #ffffff;
+    }
+
+    .floor-chip-wrap .tag-chip-act {
+      border-left-color: var(--border);
+    }
+
+    .floor-chip-wrap.active .tag-chip-act {
+      color: rgba(255, 255, 255, 0.92);
+      border-left-color: rgba(255, 255, 255, 0.25);
+    }
+
     .tag-chip-wrap .tag-chip-main {
       padding: 3px 9px;
       font-size: 11px;
@@ -1939,7 +1976,7 @@
           ⬆️ 載入 (.json)
         </button>
         <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
-        <a href="../CAD 疊圖與局部裁切標註畫布 html/index.html" class="btn-secondary btn-sm" style="text-decoration:none;" title="開啟 CAD 疊圖與局部裁切標註畫布">
+        <a id="btnTopOpenCad" href="https://lan-jason.github.io/Work-Progress-Record/" class="btn-secondary btn-sm" style="text-decoration:none;" title="開啟 CAD 疊圖與局部裁切標註畫布">
           🎨 CAD 畫布
         </a>
       </div>
@@ -2414,7 +2451,11 @@
             <div class="batch-meta-row">
               <span style="font-size:11px;font-weight:800;color:var(--text-muted);">相片樓層：</span>
               <div id="draftBatchFloorChips" class="batch-meta-row" style="flex:1;"></div>
-              <input type="text" id="draftBatchFloorCustom" class="pm-input" style="width:76px;padding:3px 6px;font-size:11.5px;" placeholder="自訂樓層" />
+              <button type="button" id="btnToggleDraftFloorManage" class="btn-secondary btn-xs">⚙️ 管理樓層</button>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <input type="text" id="draftBatchFloorCustom" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="輸入或新增自訂樓層（例如：6F、B2、夾層）..." />
+              <button type="button" id="btnDraftAddFloor" class="btn-secondary btn-xs">＋新增樓層</button>
             </div>
             <div class="batch-meta-row">
               <span style="font-size:11px;font-weight:800;color:var(--purple-bright);">相片標籤：</span>
@@ -2487,10 +2528,16 @@
             <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">圖面名稱：</span>
             <input type="text" id="lbImageNameInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="輸入 CAD 圖面名稱..." />
           </div>
-          <div id="lbEditFloorRow" class="batch-meta-row">
-            <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">相片樓層：</span>
-            <div id="lbFloorChips" class="batch-meta-row" style="flex:1;"></div>
-            <input type="text" id="lbFloorInput" class="pm-input" style="width:78px;padding:3px 7px;font-size:12px;" placeholder="自訂樓層" />
+          <div id="lbEditFloorRow" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="batch-meta-row">
+              <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">相片樓層：</span>
+              <div id="lbFloorChips" class="batch-meta-row" style="flex:1;"></div>
+              <button type="button" id="btnToggleLbFloorManage" class="btn-secondary btn-xs">⚙️ 管理樓層</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="lbFloorInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="輸入或新增自訂樓層（例如：6F、B2、夾層）..." />
+              <button type="button" id="btnLbAddFloor" class="btn-primary btn-xs">＋新增並套用</button>
+            </div>
           </div>
           <div class="batch-meta-row">
             <span style="font-size:11.5px;font-weight:800;color:var(--purple-bright);">自定義標籤：</span>
@@ -2534,10 +2581,19 @@
       const CANVAS_BRIDGE_KEY = 'cad_canvas_bridge_context_v2';
       const DB_SYNC_CHANNEL = 'unified_eng_db_sync_v3';
       const DB_PING_KEY = 'unified_eng_db_ping_v3';
+      const CAD_CANVAS_ONLINE_URL = 'https://lan-jason.github.io/Work-Progress-Record/';
+
+      function getCadCanvasUrl() {
+        if (window.location.protocol === 'file:') {
+          return '../CAD 疊圖與局部裁切標註畫布 html/index.html';
+        }
+        return CAD_CANVAS_ONLINE_URL;
+      }
 
       const DEFAULT_CUSTOM_TAGS = [
         '基礎燈具', '進口燈具', '水電管線', '天花板', '燈具配置圖', '平面配置圖', '變更版', '待複驗'
       ];
+      const DEFAULT_CUSTOM_FLOORS = ['1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'];
 
       const DEFAULT_PHRASE_GROUPS = [
         {
@@ -2812,6 +2868,7 @@
               phraseGroups: payload.phraseGroups,
               activePhraseGroupId: payload.activePhraseGroupId,
               customTags: payload.customTags,
+              customFloors: payload.customFloors,
               draft: payload.draft
             }));
           } catch (_) {}
@@ -2880,7 +2937,9 @@
         activePhraseGroupId: 'grp_floor',
         phraseManageOpen: false,
         tagManageOpen: false,
+        floorManageOpen: false,
         customTags: [...DEFAULT_CUSTOM_TAGS],
+        customFloors: [...DEFAULT_CUSTOM_FLOORS],
         calYear: new Date().getFullYear(),
         calMonth: new Date().getMonth(),
         draft: createEmptyDraft(todayISO()),
@@ -2914,6 +2973,7 @@
           phraseGroups: masterDB.phraseGroups,
           activePhraseGroupId: masterDB.activePhraseGroupId,
           customTags: masterDB.customTags,
+          customFloors: masterDB.customFloors,
           draft: masterDB.draft
         };
         if (immediate) {
@@ -3183,6 +3243,126 @@
             refreshAllTagZones();
             renderRightCategorizedZone();
             showToast(`已刪除標籤 #${tagText}`);
+          }
+        });
+        wrap.appendChild(delBtn);
+
+        return wrap;
+      }
+
+      function ensureValidCustomFloors() {
+        if (!Array.isArray(masterDB.customFloors)) {
+          masterDB.customFloors = [...DEFAULT_CUSTOM_FLOORS];
+        }
+      }
+
+      function addCustomFloorGlobal(floorStr) {
+        ensureValidCustomFloors();
+        const cleaned = String(floorStr || '').trim().toUpperCase();
+        if (!cleaned) return '';
+        if (!masterDB.customFloors.includes(cleaned)) {
+          masterDB.customFloors.push(cleaned);
+        }
+        return cleaned;
+      }
+
+      function renameCustomFloorGlobal(oldFl, newFlRaw) {
+        ensureValidCustomFloors();
+        const newFl = String(newFlRaw || '').trim().toUpperCase();
+        if (!newFl || newFl === oldFl) return false;
+        const idx = masterDB.customFloors.indexOf(oldFl);
+        if (idx < 0) return false;
+        if (masterDB.customFloors.includes(newFl)) {
+          masterDB.customFloors.splice(idx, 1);
+        } else {
+          masterDB.customFloors[idx] = newFl;
+        }
+        if (String(masterDB.draft.batchFloor || '').toUpperCase() === oldFl) {
+          masterDB.draft.batchFloor = newFl;
+        }
+        return true;
+      }
+
+      function deleteCustomFloorGlobal(flToDel) {
+        ensureValidCustomFloors();
+        const beforeLen = masterDB.customFloors.length;
+        masterDB.customFloors = masterDB.customFloors.filter((f) => f !== flToDel);
+        if (String(masterDB.draft.batchFloor || '').toUpperCase() === flToDel) {
+          masterDB.draft.batchFloor = '';
+        }
+        return masterDB.customFloors.length !== beforeLen;
+      }
+
+      function syncFloorManageToggleButtons() {
+        const isOpen = Boolean(masterDB.floorManageOpen);
+        ['btnToggleDraftFloorManage', 'btnToggleLbFloorManage'].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.className = isOpen ? 'btn-primary btn-xs' : 'btn-secondary btn-xs';
+          btn.textContent = isOpen ? '✔ 完成管理' : '⚙️ 管理樓層';
+        });
+      }
+
+      function refreshAllFloorZones() {
+        syncFloorManageToggleButtons();
+        renderDraftBatchMetaChips();
+        const lbModal = document.getElementById('lightboxModal');
+        if (lbModal && !lbModal.classList.contains('hidden')) {
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          renderLightboxTagEditorUI(cur);
+        }
+      }
+
+      function createManagedFloorChipEl(flText, { isActive = false, editable = true, onSelect }) {
+        const isManage = Boolean(masterDB.floorManageOpen) && editable;
+        if (!isManage) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `floor-chip ${isActive ? 'active' : ''}`;
+          btn.textContent = flText;
+          btn.addEventListener('click', onSelect);
+          return btn;
+        }
+
+        const wrap = document.createElement('span');
+        wrap.className = `floor-chip-wrap ${isActive ? 'active' : ''}`;
+
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'floor-chip-main';
+        mainBtn.textContent = flText;
+        mainBtn.addEventListener('click', onSelect);
+        wrap.appendChild(mainBtn);
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'tag-chip-act';
+        editBtn.textContent = '✏️';
+        editBtn.title = `編輯樓層標籤「${flText}」`;
+        editBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const newName = prompt('編輯樓層名稱（不影響舊照片既有樓層）：', flText);
+          if (!newName || !newName.trim() || newName.trim().toUpperCase() === flText) return;
+          if (renameCustomFloorGlobal(flText, newName)) {
+            await commitMasterDB(true);
+            refreshAllFloorZones();
+            showToast(`✔ 已更新樓層標籤為 ${newName.trim().toUpperCase()}`);
+          }
+        });
+        wrap.appendChild(editBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'tag-chip-act del';
+        delBtn.textContent = '✕';
+        delBtn.title = `刪除樓層標籤「${flText}」`;
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (!confirm(`確定要從相片樓層標籤區刪除「${flText}」嗎？（已貼在舊照片上的樓層不受影響）`)) return;
+          if (deleteCustomFloorGlobal(flText)) {
+            await commitMasterDB(true);
+            refreshAllFloorZones();
+            showToast(`已刪除樓層標籤 ${flText}`);
           }
         });
         wrap.appendChild(delBtn);
@@ -3743,29 +3923,27 @@
         const customFloorInp = document.getElementById('draftBatchFloorCustom');
         if (floorWrap) {
           floorWrap.innerHTML = '';
-          const presetFloors = Array.from(new Set([
-            ...getProjectAllFloors(proj),
-            ...parseFloorTokens(d.floor),
-            '1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'
-          ]));
+          ensureValidCustomFloors();
+          const poolFloors = [...masterDB.customFloors];
           const activeFloor = String(d.batchFloor || '').toUpperCase();
-          presetFloors.slice(0, 12).forEach((fl) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `floor-chip ${activeFloor === fl ? 'active' : ''}`;
-            btn.textContent = fl;
-            btn.addEventListener('click', () => {
-              d.batchFloor = activeFloor === fl ? '' : fl;
-              if (customFloorInp) customFloorInp.value = d.batchFloor;
-              commitMasterDB();
-              renderDraftBatchMetaChips();
+          const displayFloors = activeFloor && !poolFloors.includes(activeFloor)
+            ? [...poolFloors, activeFloor]
+            : poolFloors;
+          displayFloors.forEach((fl) => {
+            const chipEl = createManagedFloorChipEl(fl, {
+              isActive: activeFloor === fl,
+              editable: poolFloors.includes(fl),
+              onSelect: () => {
+                d.batchFloor = activeFloor === fl ? '' : fl;
+                if (customFloorInp) customFloorInp.value = d.batchFloor;
+                commitMasterDB();
+                renderDraftBatchMetaChips();
+              }
             });
-            floorWrap.appendChild(btn);
+            floorWrap.appendChild(chipEl);
           });
         }
-        if (customFloorInp && document.activeElement !== customFloorInp) {
-          customFloorInp.value = d.batchFloor || '';
-        }
+        syncFloorManageToggleButtons();
 
         const tagWrap = document.getElementById('draftBatchTagChips');
         if (tagWrap) {
@@ -4212,7 +4390,7 @@
               autoLoadCad: true,
               timestamp: Date.now()
             }));
-            window.location.href = '../CAD 疊圖與局部裁切標註畫布 html/index.html';
+            window.location.href = getCadCanvasUrl();
           });
 
           card.querySelector('[data-act="del-fp"]').addEventListener('click', async () => {
@@ -5042,6 +5220,7 @@
           currentProjectId: masterDB.currentProjectId,
           phraseGroups: masterDB.phraseGroups,
           customTags: masterDB.customTags,
+          customFloors: masterDB.customFloors,
           project: proj,
           allProjects: masterDB.projects
         };
@@ -5187,6 +5366,9 @@
           }
           if (Array.isArray(data.customTags) && data.customTags.length > 0) {
             data.customTags.forEach((t) => addCustomTagGlobal(t));
+          }
+          if (Array.isArray(data.customFloors) && data.customFloors.length > 0) {
+            data.customFloors.forEach((f) => addCustomFloorGlobal(f));
           }
 
           if (Array.isArray(data.allProjects) && data.allProjects.length > 0) {
@@ -5476,36 +5658,36 @@
           nameInp.value = targetInfo.name || '';
         }
 
-        // 2. Floor Chips & Custom Floor Input
+        // 2. Floor Chips & Custom Floor Input (Customizable Shared Floor Pool with 3.A Manage Mode)
         const floorRow = document.getElementById('lbEditFloorRow');
         const floorWrap = document.getElementById('lbFloorChips');
         const floorInp = document.getElementById('lbFloorInput');
         if (floorRow) floorRow.classList.toggle('hidden', !targetInfo.canEditFloor);
         if (targetInfo.canEditFloor && floorWrap) {
           floorWrap.innerHTML = '';
-          const proj = getCurrentProject();
-          const presetFloors = Array.from(new Set([
-            ...getProjectAllFloors(proj),
-            targetInfo.floor || '',
-            '1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'
-          ].filter(Boolean)));
+          ensureValidCustomFloors();
+          const poolFloors = [...masterDB.customFloors];
           const activeFl = String(targetInfo.floor || '').toUpperCase();
-          presetFloors.slice(0, 12).forEach((fl) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `floor-chip ${activeFl === fl ? 'active' : ''}`;
-            b.textContent = fl;
-            b.addEventListener('click', async () => {
-              const nextFl = activeFl === fl ? '' : fl;
-              await targetInfo.apply({ floor: nextFl });
-              renderLightboxTagEditorUI(cur);
+          const displayFloors = activeFl && !poolFloors.includes(activeFl)
+            ? [...poolFloors, activeFl]
+            : poolFloors;
+          displayFloors.forEach((fl) => {
+            const chipEl = createManagedFloorChipEl(fl, {
+              isActive: activeFl === fl,
+              editable: poolFloors.includes(fl),
+              onSelect: async () => {
+                const nextFl = activeFl === fl ? '' : fl;
+                await targetInfo.apply({ floor: nextFl });
+                renderLightboxTagEditorUI(cur);
+              }
             });
-            floorWrap.appendChild(b);
+            floorWrap.appendChild(chipEl);
           });
           if (floorInp && document.activeElement !== floorInp) {
-            floorInp.value = targetInfo.floor || '';
+            floorInp.value = '';
           }
         }
+        syncFloorManageToggleButtons();
 
         // 3. Shared Custom Tag Multi-Select Chips (with 3.A Manage Mode + preserves any legacy tags on this photo for 2.B)
         const tagWrap = document.getElementById('lbTagChips');
@@ -5909,6 +6091,73 @@
           masterDB.draft.batchFloor = e.target.value.trim().toUpperCase();
           commitMasterDB();
           renderDraftBatchMetaChips();
+        });
+
+        // Top Bar CAD Canvas Link (Smart Online GitHub Pages vs Local File Path + Context Bridge)
+        const topCadLink = document.getElementById('btnTopOpenCad');
+        if (topCadLink) {
+          topCadLink.href = getCadCanvasUrl();
+          topCadLink.addEventListener('click', () => {
+            const proj = getCurrentProject();
+            if (proj) {
+              localStorage.setItem(CANVAS_BRIDGE_KEY, JSON.stringify({
+                projectId: proj.id,
+                projectName: proj.name,
+                floor: masterDB.floorFilter !== 'ALL' ? masterDB.floorFilter : '',
+                date: masterDB.selectedDate || todayISO(),
+                autoLoadCad: false,
+                timestamp: Date.now()
+              }));
+            }
+          });
+        }
+
+        ['btnToggleDraftFloorManage', 'btnToggleLbFloorManage'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', () => {
+            masterDB.floorManageOpen = !masterDB.floorManageOpen;
+            refreshAllFloorZones();
+          });
+        });
+
+        const handleDraftAddFloor = async () => {
+          const inp = document.getElementById('draftBatchFloorCustom');
+          const added = addCustomFloorGlobal(inp.value);
+          if (!added) return;
+          masterDB.draft.batchFloor = added;
+          inp.value = '';
+          await commitMasterDB(true);
+          refreshAllFloorZones();
+          showToast(`✔ 已新增共用樓層標籤 ${added}`);
+        };
+        document.getElementById('btnDraftAddFloor').addEventListener('click', handleDraftAddFloor);
+        document.getElementById('draftBatchFloorCustom').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleDraftAddFloor();
+          }
+        });
+
+        const handleLightboxAddFloor = async () => {
+          const inp = document.getElementById('lbFloorInput');
+          const added = addCustomFloorGlobal(inp.value);
+          if (!added) return;
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          const info = resolveLightboxTargetData(cur);
+          if (info && info.canEditFloor) {
+            await info.apply({ floor: added });
+          } else {
+            await commitMasterDB(true);
+          }
+          inp.value = '';
+          refreshAllFloorZones();
+          showToast(`✔ 已新增並套用樓層 ${added}`);
+        };
+        document.getElementById('btnLbAddFloor').addEventListener('click', handleLightboxAddFloor);
+        document.getElementById('lbFloorInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleLightboxAddFloor();
+          }
         });
 
         ['btnToggleMainTagManage', 'btnToggleFpTagManage', 'btnToggleDraftTagManage', 'btnToggleLbTagManage'].forEach((id) => {
@@ -6328,6 +6577,9 @@
         if (Array.isArray(saved.customTags)) {
           masterDB.customTags = saved.customTags;
         }
+        if (Array.isArray(saved.customFloors)) {
+          masterDB.customFloors = saved.customFloors;
+        }
         renderAll();
         if (!silent) showToast('🔄 已同步共用資料庫最新紀錄與 CAD 底圖', 2000);
       }
@@ -6376,6 +6628,9 @@
           }
           if (Array.isArray(savedMaster.customTags)) {
             masterDB.customTags = savedMaster.customTags;
+          }
+          if (Array.isArray(savedMaster.customFloors)) {
+            masterDB.customFloors = savedMaster.customFloors;
           }
           if (savedMaster.draft) {
             masterDB.draft = { ...createEmptyDraft(masterDB.selectedDate), ...savedMaster.draft };
