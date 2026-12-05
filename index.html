@@ -1061,7 +1061,7 @@
     .card-carousel-thumb img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -1072,7 +1072,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: min(260px, 50dvh);
+      min-height: min(220px, 42dvh);
       max-height: 68dvh;
       background: #020617;
       border-radius: 8px;
@@ -1080,9 +1080,23 @@
       touch-action: pan-y;
     }
 
+    #lightboxImg {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 66dvh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
     .lightbox-stage.tag-editor-open {
-      min-height: min(190px, 38dvh);
+      min-height: min(170px, 34dvh);
       max-height: 46dvh;
+    }
+
+    .lightbox-stage.tag-editor-open #lightboxImg {
+      max-height: 44dvh;
     }
 
     .lightbox-meta-bar {
@@ -1170,7 +1184,7 @@
     .thumb-item img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       cursor: pointer;
     }
@@ -1374,7 +1388,7 @@
       display: block;
       width: 100%;
       height: 125px;
-      object-fit: cover;
+      object-fit: contain;
     }
 
     .photo-box-tag {
@@ -1523,7 +1537,7 @@
     .fp-mini-item img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -2515,7 +2529,7 @@
       <div class="modal-body" style="background:#020617;align-items:center;gap:8px;">
         <div id="lightboxStage" class="lightbox-stage">
           <button type="button" id="btnLightboxPrev" class="lightbox-nav-btn prev" title="上一張相片 (鍵盤 ←)">◀</button>
-          <img id="lightboxImg" alt="預覽大圖" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;" />
+          <img id="lightboxImg" alt="預覽大圖" />
           <button type="button" id="btnLightboxNext" class="lightbox-nav-btn next" title="下一張相片 (鍵盤 →)">▶</button>
         </div>
 
