@@ -650,6 +650,89 @@
       color: #ffffff;
     }
 
+    .tag-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-panel-2);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: var(--purple-bright);
+    }
+
+    .tag-chip.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      color: #ffffff;
+    }
+
+    .batch-meta-bar {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .batch-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .thumb-meta-pill {
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      bottom: 2px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e0f2fe;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .card-filter-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(2, 132, 199, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent-bright);
+    }
+
+    .fp-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .fp-tag-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: var(--purple-bright);
+    }
+
     /* ==================== 8. Inline Auto-Saving Editor Panel (Zero Popup Friction) ==================== */
     .inline-editor-card {
       border: 1.5px solid var(--accent-bright);
@@ -800,6 +883,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      touch-action: pan-y;
     }
 
     .card-carousel-main-img {
@@ -902,6 +986,7 @@
       background: #020617;
       border-radius: 8px;
       overflow: hidden;
+      touch-action: pan-y;
     }
 
     .lightbox-nav-btn {
@@ -931,6 +1016,14 @@
 
     .lightbox-nav-btn.next {
       right: 12px;
+    }
+
+    /* Hide Prev/Next arrows on mobile/touch devices (use swipe or thumbnails); keep visible on desktop */
+    @media (hover: none) and (pointer: coarse), (max-width: 767px) {
+      .carousel-nav-btn,
+      .lightbox-nav-btn {
+        display: none !important;
+      }
     }
 
     /* Photo Thumbnail Grid inside Form & Floorplan Manager */
@@ -1232,6 +1325,7 @@
       overflow: hidden;
       border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
       border-bottom: 1px solid var(--border);
+      touch-action: pan-y;
     }
 
     .fp-thumb {
@@ -1860,7 +1954,13 @@
                 <div id="floorChipsBar" class="floor-chips-bar">
                   <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">樓層篩選：</span>
                   <div id="floorFilterChips" style="display:flex;gap:5px;flex-wrap:wrap;flex:1;"></div>
-                  <button type="button" id="btnQuickOpenFpModal" class="btn-secondary btn-xs" title="匯入或管理樓層 CAD 底圖">＋匯入底圖</button>
+                  <button type="button" id="btnQuickOpenFpModal" class="btn-secondary btn-xs" title="匯入或管理樓層 CAD 底圖">＋匯入CAD圖</button>
+                </div>
+
+                <!-- Custom Tag Quick Filter (Synced with CAD Canvas & Photos) -->
+                <div id="tagChipsBar" class="floor-chips-bar" style="padding-top:6px;">
+                  <span style="font-size:11.5px;font-weight:800;color:var(--purple-bright);">標籤篩選：</span>
+                  <div id="tagFilterChips" style="display:flex;gap:5px;flex-wrap:wrap;flex:1;"></div>
                 </div>
 
                 <!-- Quick Action Trigger Buttons for Record Dialog Modal -->
@@ -1901,8 +2001,8 @@
               <div class="panel-body">
                 <!-- Floorplan Library Zone (Shown when Category = 'floorplans' or 'all') -->
                 <div id="zoneFloorplans" class="hidden" style="margin-bottom:10px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <span style="font-weight:800;font-size:13px;color:var(--purple-bright);">🗺️ 樓層 CAD 底圖庫（與同樓層進度／缺失相片雙向同步）</span>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                    <span style="font-weight:800;font-size:13px;color:var(--purple-bright);">🗺️ 專門樓層 CAD 底圖庫（可貼標籤快速檢索，與畫布共用單一資料庫）</span>
                     <button type="button" id="btnOpenFpModalMain" class="btn-primary btn-xs">＋匯入樓層 CAD 底圖</button>
                   </div>
                   <div id="floorplanGrid" class="floorplan-grid"></div>
@@ -2057,12 +2157,22 @@
           </div>
         </div>
         <div class="field-group">
-          <label class="field-label">選擇圖檔（可一次複選多張，選取後即時轉為高相容 DataURL 存入資料庫）*</label>
+          <label class="field-label">CAD 圖面標籤（點選多組標籤，方便於專案與畫布中快速篩選調用）</label>
+          <div class="batch-meta-bar">
+            <div id="fpModalTagChips" class="batch-meta-row"></div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <input type="text" id="fpNewTagInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="輸入新 CAD 標籤（例如：燈具配置、水電、變更版）..." />
+              <button type="button" id="btnFpAddTag" class="btn-secondary btn-xs">＋新增標籤</button>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">選擇 CAD 圖檔（可複選多張，採 2400px 高清壓縮存入共用資料庫）*</label>
           <input type="file" id="fpFileInput" accept="image/*" multiple class="pm-input" />
         </div>
         <div class="field-group">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <label class="field-label">此樓層已收納的圖面清單（點 ✕ 可移除單張）</label>
+            <label class="field-label">此樓層已收納的 CAD 圖面（點擊底部標籤可改單張標籤，點 ✕ 移除）</label>
             <span id="fpBatchCountBadge" class="badge badge-progress">共 0 張圖面</span>
           </div>
           <div id="fpImagesPreviewGrid" class="thumb-grid"></div>
@@ -2206,11 +2316,31 @@
           </div>
         </div>
 
+        <!-- Mobile-First Batch Floor & Custom Tags Selector for Uploaded Photos -->
+        <div class="field-group">
+          <label class="field-label">🏷️ 上傳相片預設「樓層」與「自定義標籤」（先點選再批次上傳，省去逐張填寫）</label>
+          <div class="batch-meta-bar">
+            <div class="batch-meta-row">
+              <span style="font-size:11px;font-weight:800;color:var(--text-muted);">相片樓層：</span>
+              <div id="draftBatchFloorChips" class="batch-meta-row" style="flex:1;"></div>
+              <input type="text" id="draftBatchFloorCustom" class="pm-input" style="width:76px;padding:3px 6px;font-size:11.5px;" placeholder="自訂樓層" />
+            </div>
+            <div class="batch-meta-row">
+              <span style="font-size:11px;font-weight:800;color:var(--purple-bright);">相片標籤：</span>
+              <div id="draftBatchTagChips" class="batch-meta-row" style="flex:1;"></div>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <input type="text" id="draftNewTagInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="新增自定義標籤（與 CAD 畫布共用）..." />
+              <button type="button" id="btnDraftAddTag" class="btn-secondary btn-xs">＋新增標籤</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Multi-Photo Upload Area (Default Empty for New Records, Auto-Saved to Unified DB Draft) -->
         <div class="form-row-2">
           <div class="field-group">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <label class="field-label" id="lblBeforePhoto">進度相片 / 改善前相片 (可複選)</label>
+              <label class="field-label" id="lblBeforePhoto">進度相片 / 改善前相片 (可複選，點縮圖底部可改樓層)</label>
               <span id="beforePhotoStateText" style="font-size:11px;font-weight:700;color:var(--accent-bright);">已選 0 張</span>
             </div>
             <input type="file" id="recBeforeFileInput" accept="image/*" multiple class="pm-input" />
@@ -2230,7 +2360,7 @@
       <div class="modal-footer">
         <button type="button" id="btnCancelEditRecord" class="btn-secondary">取消關閉</button>
         <button type="button" id="btnSaveRecord" class="btn-primary">
-          💾 儲存寫入專案紀錄（並同步更新樓層底圖庫）
+          💾 儲存寫入專案紀錄（共用單一資料庫）
         </button>
       </div>
     </div>
@@ -2281,6 +2411,12 @@
       const THEME_STORAGE_KEY = 'unified_eng_theme_v3';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const CANVAS_BRIDGE_KEY = 'cad_canvas_bridge_context_v2';
+      const DB_SYNC_CHANNEL = 'unified_eng_db_sync_v3';
+      const DB_PING_KEY = 'unified_eng_db_ping_v3';
+
+      const DEFAULT_CUSTOM_TAGS = [
+        '基礎燈具', '進口燈具', '水電管線', '天花板', '燈具配置圖', '平面配置圖', '變更版', '待複驗'
+      ];
 
       const DEFAULT_PHRASE_GROUPS = [
         {
@@ -2491,6 +2627,9 @@
         return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
       }
 
+      const dbSyncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(DB_SYNC_CHANNEL) : null;
+      let lastDbWriteStamp = 0;
+
       /* ==================== Unified IndexedDB Persistence Layer ==================== */
       class UnifiedDB {
         constructor() {
@@ -2515,13 +2654,13 @@
           });
         }
 
-        async readMaster() {
+        async readMasterRecord() {
           try {
             const db = await this.open();
             return await new Promise((resolve, reject) => {
               const tx = db.transaction(UNIFIED_STORE, 'readonly');
               const req = tx.objectStore(UNIFIED_STORE).get(UNIFIED_KEY);
-              req.onsuccess = () => resolve(req.result ? req.result.payload : null);
+              req.onsuccess = () => resolve(req.result || null);
               req.onerror = () => reject(req.error);
             });
           } catch (e) {
@@ -2530,7 +2669,14 @@
           }
         }
 
+        async readMaster() {
+          const rec = await this.readMasterRecord();
+          return rec ? rec.payload : null;
+        }
+
         async writeMaster(payload) {
+          const nowStamp = Date.now();
+          lastDbWriteStamp = nowStamp;
           // 1. Synchronous metadata & draft mirror to localStorage for instant F5 protection
           try {
             localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({
@@ -2539,10 +2685,12 @@
               dateScope: payload.dateScope,
               activeCategory: payload.activeCategory,
               floorFilter: payload.floorFilter,
+              tagFilter: payload.tagFilter,
               calendarCollapsed: Boolean(payload.calendarCollapsed),
               recordModalOpen: Boolean(payload.recordModalOpen),
               phraseGroups: payload.phraseGroups,
               activePhraseGroupId: payload.activePhraseGroupId,
+              customTags: payload.customTags,
               draft: payload.draft
             }));
           } catch (_) {}
@@ -2554,13 +2702,17 @@
               const tx = db.transaction(UNIFIED_STORE, 'readwrite');
               tx.objectStore(UNIFIED_STORE).put({
                 id: UNIFIED_KEY,
-                updatedAt: Date.now(),
+                updatedAt: nowStamp,
                 payload
               });
               tx.oncomplete = () => resolve();
               tx.onerror = () => reject(tx.error);
             });
-            markAutoSaved('單一資料庫已即時存檔');
+            try {
+              localStorage.setItem(DB_PING_KEY, String(nowStamp));
+              if (dbSyncChannel) dbSyncChannel.postMessage({ type: 'db_updated', updatedAt: nowStamp, origin: 'pm' });
+            } catch (_) {}
+            markAutoSaved('共用單一資料庫已即時存檔');
           } catch (e) {
             console.error('Write master DB error:', e);
           }
@@ -2585,36 +2737,28 @@
           severity: '一般',
           issueStatus: '待處理',
           note: '',
-          beforePhotos: [], // Array of DataURL strings
-          afterPhotos: []   // Array of DataURL strings
+          batchFloor: '',
+          batchTags: [],
+          beforePhotos: [], // Array of { id, url, floor, tags: [], source } (or legacy string)
+          afterPhotos: []   // Array of { id, url, floor, tags: [], source } (or legacy string)
         };
       }
 
-      /*
-       * Unified Project Schema inside `masterDB.projects`:
-       * {
-       *   id, name, location, startDate, endDate, status, createdAt,
-       *   floorplans: [ { id, floor, name, images: [ { id, name, dataUrl, width, height } ], createdAt } ],
-       *   records: [ {
-       *     id, type ('progress'|'issue'), date, floor, floorplanId, floorplanName, trade,
-       *     summary, progressStatus, issueCode, assignee, severity, issueStatus, resolvedDate,
-       *     note, beforePhotos: [dataUrl, ...], afterPhotos: [dataUrl, ...], createdAt
-       *   } ]
-       * }
-       */
       const masterDB = {
-        version: '3.1',
+        version: '3.2',
         projects: [],
         currentProjectId: null,
         selectedDate: todayISO(),
         dateScope: 'all', // 'day' | 'all'
         activeCategory: 'all', // 'all' | 'progress' | 'issue' | 'floorplans' | 'report'
         floorFilter: 'ALL',
+        tagFilter: 'ALL',
         calendarCollapsed: false,
         recordModalOpen: false,
         phraseGroups: JSON.parse(JSON.stringify(DEFAULT_PHRASE_GROUPS)),
         activePhraseGroupId: 'grp_floor',
         phraseManageOpen: false,
+        customTags: [...DEFAULT_CUSTOM_TAGS],
         calYear: new Date().getFullYear(),
         calMonth: new Date().getMonth(),
         draft: createEmptyDraft(todayISO()),
@@ -2622,7 +2766,8 @@
           editingFloorplanId: null,
           floor: '1F',
           name: '',
-          images: [] // [{ id, name, dataUrl, width, height }]
+          selectedTags: [],
+          images: [] // [{ id, name, floor, tags: [], dataUrl, width, height, updatedAt }]
         },
         lightbox: {
           items: [], // [{ url, caption }]
@@ -2640,10 +2785,12 @@
           dateScope: masterDB.dateScope,
           activeCategory: masterDB.activeCategory,
           floorFilter: masterDB.floorFilter,
+          tagFilter: masterDB.tagFilter,
           calendarCollapsed: Boolean(masterDB.calendarCollapsed),
           recordModalOpen: Boolean(masterDB.recordModalOpen),
           phraseGroups: masterDB.phraseGroups,
           activePhraseGroupId: masterDB.activePhraseGroupId,
+          customTags: masterDB.customTags,
           draft: masterDB.draft
         };
         if (immediate) {
@@ -2782,7 +2929,133 @@
         });
       }
 
-      /* ==================== 3. Unified Project & Record Accessors ==================== */
+      /* ==================== 3. Unified Project, Photo, Floor & Tag Helpers ==================== */
+      function ensureValidCustomTags() {
+        if (!Array.isArray(masterDB.customTags) || masterDB.customTags.length === 0) {
+          masterDB.customTags = [...DEFAULT_CUSTOM_TAGS];
+        }
+      }
+
+      function addCustomTagGlobal(tagStr) {
+        ensureValidCustomTags();
+        const cleaned = String(tagStr || '').trim();
+        if (!cleaned) return '';
+        if (!masterDB.customTags.includes(cleaned)) {
+          masterDB.customTags.push(cleaned);
+        }
+        return cleaned;
+      }
+
+      // Split multi-floor strings like "4F、5F、R1F" or "1F, 2F / B1" into normalized uppercase tokens
+      function parseFloorTokens(floorStr) {
+        if (!floorStr) return [];
+        return Array.from(new Set(
+          String(floorStr)
+            .split(/[、,，/／+＋;\s]+/)
+            .map((s) => s.trim().toUpperCase())
+            .filter(Boolean)
+        ));
+      }
+
+      function normalizePhotoItem(item, fallbackFloor = '') {
+        if (!item) return null;
+        if (typeof item === 'string') {
+          const url = item.trim();
+          if (!url) return null;
+          return { id: '', url, floor: String(fallbackFloor || '').trim().toUpperCase(), tags: [], source: 'upload' };
+        }
+        if (typeof item === 'object') {
+          const url = String(item.url || item.dataUrl || (typeof item.blob === 'string' ? item.blob : '')).trim();
+          if (!url) return null;
+          const floor = String(item.floor || fallbackFloor || '').trim().toUpperCase();
+          const tags = Array.isArray(item.tags) ? item.tags.map((t) => String(t || '').trim()).filter(Boolean) : [];
+          return {
+            id: item.id || '',
+            url,
+            floor,
+            tags,
+            source: item.source || 'upload',
+            caption: item.caption || ''
+          };
+        }
+        return null;
+      }
+
+      function extractPhotoUrlList(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        return rawList.map((it) => normalizePhotoItem(it)).filter(Boolean).map((it) => it.url);
+      }
+
+      function getRecordPhotoItems(rec, stage = 'before') {
+        if (!rec) return [];
+        const rawArr = stage === 'after'
+          ? (Array.isArray(rec.afterPhotos) && rec.afterPhotos.length > 0 ? rec.afterPhotos
+            : (Array.isArray(rec.afterDataUrls) ? rec.afterDataUrls : (rec.afterDataUrl ? [rec.afterDataUrl] : [])))
+          : (Array.isArray(rec.beforePhotos) && rec.beforePhotos.length > 0 ? rec.beforePhotos
+            : (Array.isArray(rec.beforeDataUrls) ? rec.beforeDataUrls : (rec.beforeDataUrl ? [rec.beforeDataUrl] : [])));
+
+        const fallbackFloor = '';
+        return rawArr.map((it) => normalizePhotoItem(it, fallbackFloor)).filter(Boolean);
+      }
+
+      function getRecordPhotos(rec, stage = 'before') {
+        return getRecordPhotoItems(rec, stage).map((it) => it.url);
+      }
+
+      function getRecordFloors(rec) {
+        const set = new Set();
+        parseFloorTokens(rec?.floor).forEach((f) => set.add(f));
+        getRecordPhotoItems(rec, 'before').forEach((it) => parseFloorTokens(it.floor).forEach((f) => set.add(f)));
+        getRecordPhotoItems(rec, 'after').forEach((it) => parseFloorTokens(it.floor).forEach((f) => set.add(f)));
+        return Array.from(set);
+      }
+
+      function getRecordTags(rec) {
+        const set = new Set();
+        if (Array.isArray(rec?.tags)) rec.tags.forEach((t) => { if (t) set.add(String(t).trim()); });
+        getRecordPhotoItems(rec, 'before').forEach((it) => (it.tags || []).forEach((t) => set.add(t)));
+        getRecordPhotoItems(rec, 'after').forEach((it) => (it.tags || []).forEach((t) => set.add(t)));
+        return Array.from(set);
+      }
+
+      function getFloorplanTags(fp) {
+        const set = new Set();
+        if (Array.isArray(fp?.tags)) fp.tags.forEach((t) => { if (t) set.add(String(t).trim()); });
+        (Array.isArray(fp?.images) ? fp.images : []).forEach((im) => {
+          (Array.isArray(im.tags) ? im.tags : []).forEach((t) => { if (t) set.add(String(t).trim()); });
+        });
+        return Array.from(set);
+      }
+
+      function getProjectAllFloors(proj) {
+        if (!proj) return [];
+        const set = new Set();
+        (proj.floorplans || []).forEach((fp) => parseFloorTokens(fp.floor).forEach((f) => set.add(f)));
+        (proj.records || []).forEach((r) => getRecordFloors(r).forEach((f) => set.add(f)));
+        return Array.from(set).sort();
+      }
+
+      function getProjectAllTags(proj) {
+        ensureValidCustomTags();
+        const set = new Set(masterDB.customTags);
+        if (proj) {
+          (proj.floorplans || []).forEach((fp) => getFloorplanTags(fp).forEach((t) => set.add(t)));
+          (proj.records || []).forEach((r) => getRecordTags(r).forEach((t) => set.add(t)));
+        }
+        return Array.from(set);
+      }
+
+      function recordMatchesFloorFilter(rec, floorFilter) {
+        if (!floorFilter || floorFilter === 'ALL') return true;
+        const target = String(floorFilter).toUpperCase();
+        return getRecordFloors(rec).includes(target);
+      }
+
+      function recordMatchesTagFilter(rec, tagFilter) {
+        if (!tagFilter || tagFilter === 'ALL') return true;
+        return getRecordTags(rec).includes(tagFilter);
+      }
+
       function getCurrentProject() {
         let proj = masterDB.projects.find((p) => p.id === masterDB.currentProjectId);
         if (!proj && masterDB.projects.length > 0) {
@@ -2794,50 +3067,6 @@
           if (!Array.isArray(proj.records)) proj.records = [];
         }
         return proj || null;
-      }
-
-      // Normalize record photos (supports string DataURLs, { dataUrl, url } objects, legacy arrays, and bound floorplan fallback)
-      function extractPhotoUrlList(rawList) {
-        if (!Array.isArray(rawList)) return [];
-        const urls = [];
-        rawList.forEach((item) => {
-          if (typeof item === 'string' && item.trim()) {
-            urls.push(item.trim());
-          } else if (item && typeof item === 'object') {
-            const u = item.dataUrl || item.url || (typeof item.blob === 'string' ? item.blob : '');
-            if (typeof u === 'string' && u.trim()) urls.push(u.trim());
-          }
-        });
-        return urls;
-      }
-
-      function getRecordPhotos(rec, stage = 'before') {
-        if (!rec) return [];
-        if (stage === 'after') {
-          const afterList = extractPhotoUrlList(rec.afterPhotos);
-          if (afterList.length > 0) return afterList;
-          const legacyAfter = extractPhotoUrlList(rec.afterDataUrls);
-          if (legacyAfter.length > 0) return legacyAfter;
-          if (typeof rec.afterDataUrl === 'string' && rec.afterDataUrl.trim()) return [rec.afterDataUrl.trim()];
-          return [];
-        }
-
-        const beforeList = extractPhotoUrlList(rec.beforePhotos);
-        if (beforeList.length > 0) return beforeList;
-        const legacyBefore = extractPhotoUrlList(rec.beforeDataUrls);
-        if (legacyBefore.length > 0) return legacyBefore;
-        if (typeof rec.beforeDataUrl === 'string' && rec.beforeDataUrl.trim()) return [rec.beforeDataUrl.trim()];
-
-        // Dynamic fallback: if record has no direct beforePhotos array, pull from bound floorplan
-        const proj = getCurrentProject();
-        if (proj && Array.isArray(proj.floorplans)) {
-          const fp = (rec.floorplanId && proj.floorplans.find((f) => f.id === rec.floorplanId))
-            || (rec.floor && proj.floorplans.find((f) => (f.floor || '').toUpperCase() === (rec.floor || '').toUpperCase()));
-          if (fp && Array.isArray(fp.images) && fp.images.length > 0) {
-            return extractPhotoUrlList(fp.images);
-          }
-        }
-        return [];
       }
 
       function nextIssueSerialCode() {
@@ -2989,7 +3218,8 @@
         // Group records by YYYY-MM-DD
         const byDate = {};
         recs.forEach((r) => {
-          if (masterDB.floorFilter !== 'ALL' && (r.floor || '').toUpperCase() !== masterDB.floorFilter.toUpperCase()) return;
+          if (!recordMatchesFloorFilter(r, masterDB.floorFilter)) return;
+          if (!recordMatchesTagFilter(r, masterDB.tagFilter)) return;
           if (!byDate[r.date]) byDate[r.date] = [];
           byDate[r.date].push(r);
         });
@@ -3073,13 +3303,10 @@
           grid.appendChild(cell);
         }
 
-        // Floor Filter Chips
+        // Floor Filter Chips (Auto-splits multi-floor labels like "4F、5F、R1F" + per-photo floors)
         const floorWrap = document.getElementById('floorFilterChips');
         floorWrap.innerHTML = '';
-        const allFloors = Array.from(new Set([
-          ...fps.map((f) => (f.floor || '').toUpperCase()),
-          ...recs.map((r) => (r.floor || '').toUpperCase())
-        ].filter(Boolean))).sort();
+        const allFloors = getProjectAllFloors(proj);
 
         const createFloorChip = (label, val) => {
           const btn = document.createElement('button');
@@ -3096,10 +3323,32 @@
 
         createFloorChip('全部樓層', 'ALL');
         allFloors.forEach((fl) => {
-          const fpMatch = fps.find((f) => (f.floor || '').toUpperCase() === fl);
-          const cnt = fpMatch && Array.isArray(fpMatch.images) ? fpMatch.images.length : 0;
-          createFloorChip(cnt > 0 ? `${fl} (${cnt}圖)` : fl, fl);
+          const cadCnt = fps
+            .filter((f) => parseFloorTokens(f.floor).includes(fl))
+            .reduce((s, f) => s + (Array.isArray(f.images) ? f.images.length : 0), 0);
+          createFloorChip(cadCnt > 0 ? `${fl} (${cadCnt}CAD)` : fl, fl);
         });
+
+        // Custom Tag Filter Chips (Shared across CAD Library, Photos, and CAD Canvas)
+        const tagWrap = document.getElementById('tagFilterChips');
+        if (tagWrap) {
+          tagWrap.innerHTML = '';
+          const allTags = getProjectAllTags(proj);
+          const createTagChip = (label, val) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `tag-chip ${masterDB.tagFilter === val ? 'active' : ''}`;
+            btn.textContent = label;
+            btn.addEventListener('click', () => {
+              masterDB.tagFilter = val;
+              commitMasterDB();
+              renderAll();
+            });
+            tagWrap.appendChild(btn);
+          };
+          createTagChip('全部標籤', 'ALL');
+          allTags.forEach((tg) => createTagChip(`#${tg}`, tg));
+        }
       }
 
       /* ==================== 7. Record Dialog Modal & Customizable Phrase Groups ==================== */
@@ -3112,6 +3361,7 @@
 
         if (options.editRecord) {
           const rec = options.editRecord;
+          const firstFl = parseFloorTokens(rec.floor)[0] || '';
           masterDB.draft = {
             editingRecordId: rec.id,
             type: rec.type || 'progress',
@@ -3126,8 +3376,10 @@
             severity: rec.severity || '一般',
             issueStatus: rec.issueStatus || '待處理',
             note: rec.note || '',
-            beforePhotos: [...getRecordPhotos(rec, 'before')],
-            afterPhotos: [...getRecordPhotos(rec, 'after')]
+            batchFloor: firstFl,
+            batchTags: [],
+            beforePhotos: getRecordPhotoItems(rec, 'before').map((p) => ({ ...p, tags: [...(p.tags || [])] })),
+            afterPhotos: getRecordPhotoItems(rec, 'after').map((p) => ({ ...p, tags: [...(p.tags || [])] }))
           };
         } else if (options.fromFloorplan) {
           const fp = options.fromFloorplan;
@@ -3136,7 +3388,9 @@
             type: options.type || 'progress',
             floorplanId: fp.id,
             floor: fp.floor,
-            beforePhotos: (fp.images || []).map((im) => im.dataUrl).filter(Boolean)
+            batchFloor: parseFloorTokens(fp.floor)[0] || fp.floor || '',
+            batchTags: [...getFloorplanTags(fp)],
+            beforePhotos: []
           };
         } else if (options.type) {
           // If draft was already editing an existing record or user explicitly clicked "+增加施工進度" / "+問題／缺失紀錄"
@@ -3145,6 +3399,10 @@
           }
           masterDB.draft.type = options.type;
           if (!masterDB.draft.date) masterDB.draft.date = masterDB.selectedDate || todayISO();
+          if (masterDB.floorFilter && masterDB.floorFilter !== 'ALL' && !masterDB.draft.batchFloor) {
+            masterDB.draft.batchFloor = masterDB.floorFilter;
+            if (!masterDB.draft.floor) masterDB.draft.floor = masterDB.floorFilter;
+          }
           if (options.type === 'issue' && !masterDB.draft.issueCode) {
             masterDB.draft.issueCode = nextIssueSerialCode();
           }
@@ -3174,8 +3432,8 @@
           ? `✏️ 編輯${isIssue ? '問題／缺失紀錄' : '施工進度紀錄'}（修改即時自動儲存）`
           : `⚡ 新增${isIssue ? '問題／缺失紀錄' : '施工進度紀錄'}（草稿即時自動保護）`;
         document.getElementById('btnSaveRecord').textContent = isEditing
-          ? '💾 更新此筆紀錄（並同步樓層底圖庫）'
-          : '💾 儲存寫入專案紀錄（並同步樓層底圖庫）';
+          ? '💾 更新此筆紀錄（共用單一資料庫）'
+          : '💾 儲存寫入專案紀錄（共用單一資料庫）';
 
         document.getElementById('recordModal').classList.toggle('hidden', !masterDB.recordModalOpen);
 
@@ -3222,13 +3480,72 @@
         setValIfNotFocused('recIssueStatusSelect', d.issueStatus || '待處理');
         setValIfNotFocused('recNoteInput', d.note || '');
 
+        renderDraftBatchMetaChips();
         renderDraftPhotoGrid('before');
         renderDraftPhotoGrid('after');
       }
 
+      function renderDraftBatchMetaChips() {
+        const proj = getCurrentProject();
+        const d = masterDB.draft;
+        if (!Array.isArray(d.batchTags)) d.batchTags = [];
+
+        const floorWrap = document.getElementById('draftBatchFloorChips');
+        const customFloorInp = document.getElementById('draftBatchFloorCustom');
+        if (floorWrap) {
+          floorWrap.innerHTML = '';
+          const presetFloors = Array.from(new Set([
+            ...getProjectAllFloors(proj),
+            ...parseFloorTokens(d.floor),
+            '1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'
+          ]));
+          const activeFloor = String(d.batchFloor || '').toUpperCase();
+          presetFloors.slice(0, 12).forEach((fl) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `floor-chip ${activeFloor === fl ? 'active' : ''}`;
+            btn.textContent = fl;
+            btn.addEventListener('click', () => {
+              d.batchFloor = activeFloor === fl ? '' : fl;
+              if (customFloorInp) customFloorInp.value = d.batchFloor;
+              commitMasterDB();
+              renderDraftBatchMetaChips();
+            });
+            floorWrap.appendChild(btn);
+          });
+        }
+        if (customFloorInp && document.activeElement !== customFloorInp) {
+          customFloorInp.value = d.batchFloor || '';
+        }
+
+        const tagWrap = document.getElementById('draftBatchTagChips');
+        if (tagWrap) {
+          tagWrap.innerHTML = '';
+          const allTags = getProjectAllTags(proj);
+          allTags.forEach((tg) => {
+            const isSel = d.batchTags.includes(tg);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `tag-chip ${isSel ? 'active' : ''}`;
+            btn.textContent = `#${tg}`;
+            btn.addEventListener('click', () => {
+              if (isSel) d.batchTags = d.batchTags.filter((x) => x !== tg);
+              else d.batchTags.push(tg);
+              commitMasterDB();
+              renderDraftBatchMetaChips();
+            });
+            tagWrap.appendChild(btn);
+          });
+        }
+      }
+
       function renderDraftPhotoGrid(stage = 'before') {
         const isAfter = stage === 'after';
-        const list = isAfter ? masterDB.draft.afterPhotos : masterDB.draft.beforePhotos;
+        const rawList = isAfter ? masterDB.draft.afterPhotos : masterDB.draft.beforePhotos;
+        const list = rawList.map((p) => normalizePhotoItem(p)).filter(Boolean);
+        if (isAfter) masterDB.draft.afterPhotos = list;
+        else masterDB.draft.beforePhotos = list;
+
         const grid = document.getElementById(isAfter ? 'afterPhotoPreviewGrid' : 'beforePhotoPreviewGrid');
         const stateText = document.getElementById(isAfter ? 'afterPhotoStateText' : 'beforePhotoStateText');
 
@@ -3236,26 +3553,46 @@
         stateText.textContent = `已選 ${list.length} 張`;
 
         if (list.length === 0) {
-          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:11px;padding:8px;">尚未選擇相片（預設為空，可複選多張）</div>`;
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:11px;padding:8px;">尚未選擇相片（先點上方樓層／標籤再選圖，可複選多張）</div>`;
           return;
         }
 
-        const galleryItems = list.map((u, i) => ({
-          url: u,
-          caption: `${isAfter ? '【改善後 After】' : '【進度 / 改善前】'}相片 (${i + 1}/${list.length})`
-        }));
+        const galleryItems = list.map((p, i) => {
+          const metaStr = [p.floor, ...(p.tags || []).map((t) => `#${t}`)].filter(Boolean).join(' ');
+          return {
+            url: p.url,
+            caption: `${isAfter ? '【改善後 After】' : '【進度 / 改善前】'}${metaStr ? ` [${metaStr}] ` : ''}相片 (${i + 1}/${list.length})`
+          };
+        });
 
-        list.forEach((dataUrl, idx) => {
+        list.forEach((photoObj, idx) => {
           const item = document.createElement('div');
           item.className = 'thumb-item';
+          const pillLabel = [photoObj.floor || '未標樓層', ...(photoObj.tags || []).slice(0, 1).map((t) => `#${t}`)].join(' ');
           item.innerHTML = `
-            <img src="${dataUrl}" alt="相片 #${idx + 1}" />
+            <img src="${photoObj.url}" alt="相片 #${idx + 1}" />
             <button type="button" class="thumb-del" title="移除此張相片">✕</button>
+            <div class="thumb-meta-pill" title="點擊修改此張相片的樓層或標籤">${pillLabel}</div>
           `;
           item.querySelector('img').addEventListener('click', () => openLightboxGallery(galleryItems, idx));
           item.querySelector('.thumb-del').addEventListener('click', () => {
             list.splice(idx, 1);
             commitMasterDB();
+            renderDraftPhotoGrid(stage);
+          });
+          item.querySelector('.thumb-meta-pill').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const newFl = prompt('修改此張相片的樓層（例如 4F、5F、R1F）：', photoObj.floor || masterDB.draft.batchFloor || '');
+            if (newFl === null) return;
+            photoObj.floor = newFl.trim().toUpperCase();
+            const newTagsStr = prompt('修改此張相片的標籤（多個標籤請用空白或逗號分隔，可留空）：', (photoObj.tags || []).join(', '));
+            if (newTagsStr !== null) {
+              const parsedTags = newTagsStr.split(/[、,，;\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
+              parsedTags.forEach((t) => addCustomTagGlobal(t));
+              photoObj.tags = parsedTags;
+            }
+            commitMasterDB();
+            renderDraftBatchMetaChips();
             renderDraftPhotoGrid(stage);
           });
           grid.appendChild(item);
@@ -3358,12 +3695,13 @@
           ? `（📅 日期：${masterDB.selectedDate}）`
           : `（📅 全專案日期）`;
         const floorLabel = masterDB.floorFilter !== 'ALL' ? `［樓層：${masterDB.floorFilter}］` : '';
+        const tagLabel = masterDB.tagFilter && masterDB.tagFilter !== 'ALL' ? `［標籤：#${masterDB.tagFilter}］` : '';
 
         const titleMap = {
-          all: `📋 全部紀錄總覽 ${scopeLabel} ${floorLabel}`,
-          progress: `🔵 施工進度專區 ${scopeLabel} ${floorLabel}`,
-          issue: `🔴 問題缺失專區 ${scopeLabel} ${floorLabel}`,
-          floorplans: `🗺️ 樓層 CAD 底圖區 ${floorLabel}`
+          all: `📋 全部紀錄總覽 ${scopeLabel} ${floorLabel} ${tagLabel}`.trim(),
+          progress: `🔵 施工進度專區 ${scopeLabel} ${floorLabel} ${tagLabel}`.trim(),
+          issue: `🔴 問題缺失專區 ${scopeLabel} ${floorLabel} ${tagLabel}`.trim(),
+          floorplans: `🗺️ 專門樓層 CAD 底圖庫 ${floorLabel} ${tagLabel}`.trim()
         };
         document.getElementById('rightZoneTitle').textContent = titleMap[cat] || '📋 全部紀錄總覽';
 
@@ -3403,13 +3741,18 @@
 
         const filtered = proj.records.filter((r) => {
           if (masterDB.dateScope === 'day' && r.date !== masterDB.selectedDate) return false;
-          if (masterDB.floorFilter !== 'ALL' && (r.floor || '').toUpperCase() !== masterDB.floorFilter.toUpperCase()) return false;
+          if (!recordMatchesFloorFilter(r, masterDB.floorFilter)) return false;
+          if (!recordMatchesTagFilter(r, masterDB.tagFilter)) return false;
           if (curTrade !== 'ALL' && r.trade !== curTrade) return false;
           if (cat === 'progress' && r.type !== 'progress') return false;
           if (cat === 'issue' && r.type !== 'issue') return false;
           if (onlyOpen && r.type === 'issue' && r.issueStatus === '已結案') return false;
           if (kw) {
-            const hay = `${r.floor || ''} ${r.trade || ''} ${r.summary || ''} ${r.issueCode || ''} ${r.assignee || ''} ${r.note || ''}`.toLowerCase();
+            const photoMeta = [
+              ...getRecordFloors(r),
+              ...getRecordTags(r)
+            ].join(' ');
+            const hay = `${r.floor || ''} ${photoMeta} ${r.trade || ''} ${r.summary || ''} ${r.issueCode || ''} ${r.assignee || ''} ${r.note || ''}`.toLowerCase();
             if (!hay.includes(kw)) return false;
           }
           return true;
@@ -3471,15 +3814,34 @@
           return;
         }
 
+        const kw = (document.getElementById('filterKeyword')?.value || '').trim().toLowerCase();
         const fps = proj.floorplans.filter((fp) => {
-          if (masterDB.floorFilter !== 'ALL' && (fp.floor || '').toUpperCase() !== masterDB.floorFilter.toUpperCase()) return false;
+          if (masterDB.floorFilter !== 'ALL' && !parseFloorTokens(fp.floor).includes(masterDB.floorFilter.toUpperCase())) return false;
+          if (masterDB.tagFilter && masterDB.tagFilter !== 'ALL') {
+            const fpTags = getFloorplanTags(fp);
+            if (!fpTags.includes(masterDB.tagFilter)) return false;
+          }
+          if (kw && masterDB.activeCategory === 'floorplans') {
+            const hay = `${fp.floor || ''} ${fp.name || ''} ${getFloorplanTags(fp).join(' ')} ${(fp.images || []).map((i) => i.name || '').join(' ')}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
           return true;
         });
 
+        if (fps.length === 0) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">目前樓層／標籤條件下尚無相符的 CAD 底圖。</div>`;
+          return;
+        }
+
         fps.forEach((fp) => {
-          const images = Array.isArray(fp.images) ? fp.images : [];
+          const allImages = Array.isArray(fp.images) ? fp.images : [];
+          const images = (masterDB.tagFilter && masterDB.tagFilter !== 'ALL')
+            ? (allImages.filter((im) => Array.isArray(im.tags) && im.tags.includes(masterDB.tagFilter)).length > 0
+              ? allImages.filter((im) => Array.isArray(im.tags) && im.tags.includes(masterDB.tagFilter))
+              : allImages)
+            : allImages;
           let currentIdx = 0;
-          const relatedCount = proj.records.filter((r) => r.floorplanId === fp.id || (r.floor || '').toUpperCase() === (fp.floor || '').toUpperCase()).length;
+          const relatedCount = proj.records.filter((r) => r.floorplanId === fp.id || parseFloorTokens(fp.floor).some((fl) => getRecordFloors(r).includes(fl))).length;
 
           const card = document.createElement('div');
           card.className = 'fp-card';
@@ -3499,6 +3861,12 @@
               `).join('')}</div>`
             : '';
 
+          const renderFpTagsHtml = (imgObj) => {
+            const tags = Array.isArray(imgObj?.tags) && imgObj.tags.length > 0 ? imgObj.tags : getFloorplanTags(fp);
+            if (!tags.length) return '';
+            return tags.map((t) => `<span class="fp-tag-pill">#${t}</span>`).join('');
+          };
+
           card.innerHTML = `
             <div class="fp-thumb-wrap">
               ${fpNavBtnsHtml}
@@ -3508,14 +3876,15 @@
             </div>
             <div class="fp-body">
               <div class="fp-title">${fp.name}</div>
+              <div class="fp-tags-row" data-role="fp-tags-row">${renderFpTagsHtml(images[0])}</div>
               ${miniStripHtml}
               <div style="font-size:11px;color:var(--text-muted);">
                 <span class="fp-active-label">${images[0]?.name || fp.name}</span> ｜ 關聯紀錄 ${relatedCount} 筆
               </div>
               <div class="fp-actions">
                 <button type="button" class="btn-primary btn-sm" data-act="use-fp">＋此樓層紀錄</button>
-                <button type="button" class="btn-secondary btn-sm" data-act="edit-fp">＋圖(${images.length})</button>
-                <button type="button" class="btn-secondary btn-sm" data-act="open-cad">畫布</button>
+                <button type="button" class="btn-secondary btn-sm" data-act="edit-fp">＋圖/標籤(${allImages.length})</button>
+                <button type="button" class="btn-secondary btn-sm" data-act="open-cad">🎨 畫布</button>
                 <button type="button" class="btn-danger btn-sm" data-act="del-fp">✕</button>
               </div>
             </div>
@@ -3524,6 +3893,7 @@
           const mainThumbEl = card.querySelector('.fp-thumb');
           const activeLabelEl = card.querySelector('.fp-active-label');
           const countBadgeEl = card.querySelector('.fp-count-badge');
+          const tagsRowEl = card.querySelector('[data-role="fp-tags-row"]');
           const miniEls = card.querySelectorAll('.fp-mini-item');
 
           const setFpSlide = (newIdx) => {
@@ -3532,6 +3902,7 @@
             mainThumbEl.src = images[currentIdx]?.dataUrl || '';
             if (activeLabelEl) activeLabelEl.textContent = images[currentIdx]?.name || fp.name;
             if (countBadgeEl) countBadgeEl.textContent = `${currentIdx + 1} / ${images.length}（共 ${images.length} 張）`;
+            if (tagsRowEl) tagsRowEl.innerHTML = renderFpTagsHtml(images[currentIdx]);
             miniEls.forEach((el, i) => el.classList.toggle('active', i === currentIdx));
             const activeMini = miniEls[currentIdx];
             if (activeMini && typeof activeMini.scrollIntoView === 'function') {
@@ -3586,13 +3957,17 @@
 
           card.querySelector('[data-act="edit-fp"]').addEventListener('click', () => openFloorplanModal(fp));
           card.querySelector('[data-act="open-cad"]').addEventListener('click', () => {
+            const activeImg = images[currentIdx] || images[0] || null;
             localStorage.setItem(CANVAS_BRIDGE_KEY, JSON.stringify({
               projectId: proj.id,
               projectName: proj.name,
               floorplanId: fp.id,
+              imageId: activeImg ? activeImg.id : '',
               floor: fp.floor,
-              floorplanName: images[currentIdx]?.name || fp.name,
+              floorplanName: activeImg?.name || fp.name,
+              tags: Array.isArray(activeImg?.tags) && activeImg.tags.length > 0 ? activeImg.tags : getFloorplanTags(fp),
               date: masterDB.selectedDate || todayISO(),
+              autoLoadCad: true,
               timestamp: Date.now()
             }));
             window.location.href = '../CAD 疊圖與局部裁切標註畫布 html/index.html';
@@ -3616,37 +3991,65 @@
         const card = document.createElement('div');
         card.className = `record-card ${isIssue ? (isClosed ? 'issue-closed' : 'issue-open') : 'progress-item'}`;
 
-        const beforePhotos = getRecordPhotos(rec, 'before');
-        const afterPhotos = isIssue ? getRecordPhotos(rec, 'after') : [];
+        const beforeItems = getRecordPhotoItems(rec, 'before');
+        const afterItems = isIssue ? getRecordPhotoItems(rec, 'after') : [];
 
         const titleText = isIssue
           ? `缺失項目 ${rec.issueCode || ''}${rec.assignee ? `（責任工班：${rec.assignee}）` : ''}`
           : (rec.summary || `${rec.floor || ''} ${rec.trade || ''}施工進度`);
 
-        // Build unified continuous photo gallery for this card (Before + After in sequence)
-        const cardGallery = [];
-        beforePhotos.forEach((src, idx) => {
-          const tagLabel = isIssue
-            ? `改善前 Before${beforePhotos.length > 1 ? ` (${idx + 1}/${beforePhotos.length})` : ''}`
-            : `進度相片${beforePhotos.length > 1 ? ` (${idx + 1}/${beforePhotos.length})` : ''}`;
-          cardGallery.push({
-            url: src,
+        // Build unified continuous photo gallery for this card (Before + After in sequence), retaining each photo's floor & tags
+        const fullCardGallery = [];
+        beforeItems.forEach((p, idx) => {
+          const metaPrefix = [p.floor, ...(p.tags || []).map((t) => `#${t}`)].filter(Boolean).join(' ');
+          const baseLabel = isIssue
+            ? `改善前 Before${beforeItems.length > 1 ? ` (${idx + 1}/${beforeItems.length})` : ''}`
+            : `進度相片${beforeItems.length > 1 ? ` (${idx + 1}/${beforeItems.length})` : ''}`;
+          const tagLabel = metaPrefix ? `[${metaPrefix}] ${baseLabel}` : baseLabel;
+          fullCardGallery.push({
+            url: p.url,
+            floor: p.floor || '',
+            tags: p.tags || [],
             stage: isIssue ? 'before' : 'progress',
             tagLabel,
             caption: `${titleText} — 【${tagLabel}】`
           });
         });
         if (isIssue) {
-          afterPhotos.forEach((src, idx) => {
-            const tagLabel = `改善後 After${afterPhotos.length > 1 ? ` (${idx + 1}/${afterPhotos.length})` : ''}`;
-            cardGallery.push({
-              url: src,
+          afterItems.forEach((p, idx) => {
+            const metaPrefix = [p.floor, ...(p.tags || []).map((t) => `#${t}`)].filter(Boolean).join(' ');
+            const baseLabel = `改善後 After${afterItems.length > 1 ? ` (${idx + 1}/${afterItems.length})` : ''}`;
+            const tagLabel = metaPrefix ? `[${metaPrefix}] ${baseLabel}` : baseLabel;
+            fullCardGallery.push({
+              url: p.url,
+              floor: p.floor || '',
+              tags: p.tags || [],
               stage: 'after',
               tagLabel,
               caption: `${titleText} — 【${tagLabel}】`
             });
           });
         }
+
+        // Per-photo floor/tag narrowing when a filter is active (falls back to full gallery if legacy photos have no individual metadata)
+        const activeFloorFilter = masterDB.floorFilter !== 'ALL' ? masterDB.floorFilter.toUpperCase() : '';
+        const activeTagFilter = masterDB.tagFilter && masterDB.tagFilter !== 'ALL' ? masterDB.tagFilter : '';
+        let cardGallery = fullCardGallery;
+        let isPhotoNarrowed = false;
+        if ((activeFloorFilter || activeTagFilter) && fullCardGallery.length > 0) {
+          const matched = fullCardGallery.filter((g) => {
+            const flOk = !activeFloorFilter || parseFloorTokens(g.floor).includes(activeFloorFilter);
+            const tgOk = !activeTagFilter || (g.tags || []).includes(activeTagFilter);
+            return flOk && tgOk;
+          });
+          if (matched.length > 0 && matched.length < fullCardGallery.length) {
+            cardGallery = matched;
+            isPhotoNarrowed = true;
+          }
+        }
+
+        const recFloors = getRecordFloors(rec);
+        const recTags = getRecordTags(rec);
 
         let badgesHtml = '';
         if (isIssue) {
@@ -3655,45 +4058,58 @@
         } else {
           badgesHtml += `<span class="badge badge-progress">🔵 施工進度｜${rec.progressStatus || '施作中'}</span>`;
         }
-        badgesHtml += `<span class="badge badge-neutral">${rec.floor || '未標樓層'}</span>`;
+        badgesHtml += `<span class="badge badge-neutral">${recFloors.length > 0 ? recFloors.join('、') : (rec.floor || '未標樓層')}</span>`;
         badgesHtml += `<span class="badge badge-neutral">${rec.trade || '未分類工種'}</span>`;
+        recTags.slice(0, 4).forEach((tg) => {
+          badgesHtml += `<span class="fp-tag-pill">#${tg}</span>`;
+        });
 
-        if (cardGallery.length > 0) {
-          badgesHtml += `<span class="badge badge-neutral">🖼️ 共 ${cardGallery.length} 張相片</span>`;
+        if (fullCardGallery.length > 0) {
+          badgesHtml += `<span class="badge badge-neutral">🖼️ 共 ${fullCardGallery.length} 張相片</span>`;
         }
 
-        // Feature 4 (① + ②): In-card Prev/Next carousel + thumbnail strip + click to launch continuous Lightbox
+        const filterBannerHtml = isPhotoNarrowed
+          ? `<div class="card-filter-banner" data-role="photo-filter-banner">
+              <span>🎯 已依「${[activeFloorFilter, activeTagFilter ? `#${activeTagFilter}` : ''].filter(Boolean).join(' ＋ ')}」篩選：顯示 ${cardGallery.length} / 共 ${fullCardGallery.length} 張相片</span>
+              <button type="button" class="btn-secondary btn-xs" data-act="show-all-card-photos">顯示全部 ${fullCardGallery.length} 張</button>
+            </div>`
+          : '';
+
         let currentPhotoIdx = 0;
-        let photosHtml = '';
-        if (cardGallery.length > 0) {
-          const firstItem = cardGallery[0];
-          const navBtnsHtml = cardGallery.length > 1
+        let activeGallery = cardGallery;
+
+        const buildCarouselInnerHtml = (gal) => {
+          if (!gal || gal.length === 0) return '';
+          const firstItem = gal[0];
+          const navBtnsHtml = gal.length > 1
             ? `
               <button type="button" class="carousel-nav-btn prev" data-act="card-prev-img" title="上一張相片">◀</button>
               <button type="button" class="carousel-nav-btn next" data-act="card-next-img" title="下一張相片">▶</button>
             `
             : '';
 
-          const thumbsHtml = cardGallery.length > 1
-            ? `<div class="card-carousel-thumbs">${cardGallery.map((g, idx) => `
+          const thumbsHtml = gal.length > 1
+            ? `<div class="card-carousel-thumbs">${gal.map((g, idx) => `
                 <div class="card-carousel-thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}" title="${g.tagLabel}">
                   <img src="${g.url}" alt="${g.tagLabel}" />
                 </div>
               `).join('')}</div>`
             : '';
 
-          photosHtml = `
-            <div class="card-carousel">
-              <div class="card-carousel-stage">
-                ${navBtnsHtml}
-                <img class="card-carousel-main-img" src="${firstItem.url}" alt="${firstItem.tagLabel}" title="點擊放大並可左右切換上一張/下一張" />
-                <span class="photo-box-tag ${firstItem.stage === 'before' ? 'before' : (firstItem.stage === 'after' ? 'after' : '')}" data-role="carousel-tag">${firstItem.tagLabel}</span>
-                <span class="carousel-counter-badge" data-role="carousel-counter">1 / ${cardGallery.length}</span>
-              </div>
-              ${thumbsHtml}
+          return `
+            <div class="card-carousel-stage">
+              ${navBtnsHtml}
+              <img class="card-carousel-main-img" src="${firstItem.url}" alt="${firstItem.tagLabel}" title="點擊放大並可左右切換上一張/下一張" />
+              <span class="photo-box-tag ${firstItem.stage === 'before' ? 'before' : (firstItem.stage === 'after' ? 'after' : '')}" data-role="carousel-tag">${firstItem.tagLabel}</span>
+              <span class="carousel-counter-badge" data-role="carousel-counter">1 / ${gal.length}</span>
             </div>
+            ${thumbsHtml}
           `;
-        }
+        };
+
+        const photosHtml = activeGallery.length > 0
+          ? `${filterBannerHtml}<div class="card-carousel" data-role="card-carousel-root">${buildCarouselInnerHtml(activeGallery)}</div>`
+          : '';
 
         card.innerHTML = `
           <div class="record-top">
@@ -3709,25 +4125,28 @@
           ${photosHtml}
           <div class="record-meta-row">
             <span>📅 紀錄日期：${rec.date}${rec.resolvedDate ? ` ｜ 結案日：${rec.resolvedDate}` : ''}</span>
-            <span>🗺️ 對應底圖：${rec.floorplanName || `${rec.floor || '--'} 平面圖`}</span>
+            <span>🗺️ 對應底圖：${rec.floorplanName || '獨立現場相片'}</span>
           </div>
         `;
 
-        if (cardGallery.length > 0) {
-          const mainImgEl = card.querySelector('.card-carousel-main-img');
-          const tagEl = card.querySelector('[data-role="carousel-tag"]');
-          const counterEl = card.querySelector('[data-role="carousel-counter"]');
-          const thumbEls = card.querySelectorAll('.card-carousel-thumb');
+        const bindCarouselBehavior = () => {
+          const root = card.querySelector('[data-role="card-carousel-root"]');
+          if (!root || activeGallery.length === 0) return;
+          currentPhotoIdx = 0;
+          const mainImgEl = root.querySelector('.card-carousel-main-img');
+          const tagEl = root.querySelector('[data-role="carousel-tag"]');
+          const counterEl = root.querySelector('[data-role="carousel-counter"]');
+          const thumbEls = root.querySelectorAll('.card-carousel-thumb');
 
           const setCardSlide = (newIdx) => {
-            currentPhotoIdx = ((newIdx % cardGallery.length) + cardGallery.length) % cardGallery.length;
-            const cur = cardGallery[currentPhotoIdx];
+            currentPhotoIdx = ((newIdx % activeGallery.length) + activeGallery.length) % activeGallery.length;
+            const cur = activeGallery[currentPhotoIdx];
             if (mainImgEl) mainImgEl.src = cur.url;
             if (tagEl) {
               tagEl.textContent = cur.tagLabel;
               tagEl.className = `photo-box-tag ${cur.stage === 'before' ? 'before' : (cur.stage === 'after' ? 'after' : '')}`;
             }
-            if (counterEl) counterEl.textContent = `${currentPhotoIdx + 1} / ${cardGallery.length}`;
+            if (counterEl) counterEl.textContent = `${currentPhotoIdx + 1} / ${activeGallery.length}`;
             thumbEls.forEach((el, i) => el.classList.toggle('active', i === currentPhotoIdx));
             const activeThumb = thumbEls[currentPhotoIdx];
             if (activeThumb && typeof activeThumb.scrollIntoView === 'function') {
@@ -3735,11 +4154,11 @@
             }
           };
 
-          card.querySelector('[data-act="card-prev-img"]')?.addEventListener('click', (e) => {
+          root.querySelector('[data-act="card-prev-img"]')?.addEventListener('click', (e) => {
             e.stopPropagation();
             setCardSlide(currentPhotoIdx - 1);
           });
-          card.querySelector('[data-act="card-next-img"]')?.addEventListener('click', (e) => {
+          root.querySelector('[data-act="card-next-img"]')?.addEventListener('click', (e) => {
             e.stopPropagation();
             setCardSlide(currentPhotoIdx + 1);
           });
@@ -3750,8 +4169,8 @@
             });
           });
           let cardTouchStartX = 0;
-          const stageEl = card.querySelector('.card-carousel-stage');
-          if (stageEl && cardGallery.length > 1) {
+          const stageEl = root.querySelector('.card-carousel-stage');
+          if (stageEl && activeGallery.length > 1) {
             stageEl.addEventListener('touchstart', (e) => {
               if (e.touches.length === 1) cardTouchStartX = e.touches[0].clientX;
             }, { passive: true });
@@ -3763,9 +4182,22 @@
             }, { passive: true });
           }
           mainImgEl?.addEventListener('click', () => {
-            openLightboxGallery(cardGallery, currentPhotoIdx);
+            openLightboxGallery(activeGallery, currentPhotoIdx);
           });
-        }
+        };
+
+        bindCarouselBehavior();
+
+        card.querySelector('[data-act="show-all-card-photos"]')?.addEventListener('click', () => {
+          activeGallery = fullCardGallery;
+          const banner = card.querySelector('[data-role="photo-filter-banner"]');
+          if (banner) banner.remove();
+          const root = card.querySelector('[data-role="card-carousel-root"]');
+          if (root) {
+            root.innerHTML = buildCarouselInnerHtml(activeGallery);
+            bindCarouselBehavior();
+          }
+        });
 
         card.querySelector('[data-act="toggle-status"]')?.addEventListener('click', async () => {
           rec.issueStatus = rec.issueStatus === '已結案' ? '待處理' : '已結案';
@@ -3853,18 +4285,27 @@
           ? `階段完成 ${progDoneCnt} 筆 ／ 施作中 ${data.progressList.length - progDoneCnt} 筆`
           : rateStr;
 
+        const formatPhotoCaption = (photoItem, baseLabel) => {
+          const metaParts = [];
+          if (photoItem && photoItem.floor) metaParts.push(photoItem.floor);
+          if (photoItem && Array.isArray(photoItem.tags) && photoItem.tags.length > 0) {
+            metaParts.push(photoItem.tags.map((t) => `#${t}`).join(' '));
+          }
+          return metaParts.length > 0 ? `[${metaParts.join('｜')}] ${baseLabel}` : baseLabel;
+        };
+
         const renderProgressCardHtml = (p, idx) => {
           const isFirstOverall = renderedCardCount === 0;
           renderedCardCount++;
-          const imgUrls = getRecordPhotos(p, 'before');
-          const isMulti = imgUrls.length > 1;
-          const isMultiRow = imgUrls.length > 2;
+          const imgItems = getRecordPhotoItems(p, 'before');
+          const isMulti = imgItems.length > 1;
+          const isMultiRow = imgItems.length > 2;
           const pageCls = [
             isSinglePerPage ? `page-per-record ${isFirstOverall ? 'first-in-report' : ''}` : '',
             isMultiRow ? 'multi-row-record' : ''
           ].filter(Boolean).join(' ');
-          const firstRowImgs = imgUrls.slice(0, 2);
-          const extraImgs = imgUrls.slice(2);
+          const firstRowImgs = imgItems.slice(0, 2);
+          const extraImgs = imgItems.slice(2);
 
           // Group remaining photos (from #3 onwards) into strict 2-photo rows (.rpt-photo-pair-row) so the browser NEVER cuts a row in half across pages
           const extraPairRowsHtml = [];
@@ -3872,12 +4313,12 @@
             const pair = extraImgs.slice(rIdx, rIdx + 2);
             extraPairRowsHtml.push(`
               <div class="rpt-photo-pair-row">
-                ${pair.map((src, offset) => {
+                ${pair.map((pItem, offset) => {
                   const photoNum = rIdx + offset + 3;
                   return `
                     <div class="rpt-img-box">
-                      <img src="${src}" alt="施工進度相片 ${photoNum}" />
-                      <div class="rpt-img-cap">進度相片 #${photoNum}</div>
+                      <img src="${pItem.url}" alt="施工進度相片 ${photoNum}" />
+                      <div class="rpt-img-cap">${formatPhotoCaption(pItem, `進度相片 #${photoNum}`)}</div>
                     </div>
                   `;
                 }).join('')}
@@ -3891,7 +4332,7 @@
                 <div class="rpt-keep-together">
                   <div class="rpt-card-head">
                     <span>#${idx + 1} ｜ 日期：${p.date} ｜ 樓層：${p.floor || '--'} ｜ 工種：${p.trade || '--'}</span>
-                    <span class="rpt-tag prog">${p.progressStatus || '施作中'}（附圖 ${imgUrls.length} 張）</span>
+                    <span class="rpt-tag prog">${p.progressStatus || '施作中'}（附圖 ${imgItems.length} 張）</span>
                   </div>
                   <div class="rpt-progress-body">
                     <div class="rpt-progress-text">
@@ -3900,10 +4341,10 @@
                       <div style="font-size:${bodyMetaSize};color:#64748b;margin-top:3px;">對應底圖：${p.floorplanName || '--'}</div>
                     </div>
                     <div class="rpt-progress-single-photo">
-                      ${imgUrls.length === 1 ? `
+                      ${imgItems.length === 1 ? `
                         <div class="rpt-img-box">
-                          <img src="${imgUrls[0]}" alt="施工進度相片 1" />
-                          <div class="rpt-img-cap">進度相片 #1</div>
+                          <img src="${imgItems[0].url}" alt="施工進度相片 1" />
+                          <div class="rpt-img-cap">${formatPhotoCaption(imgItems[0], '進度相片 #1')}</div>
                         </div>
                       ` : `<div class="rpt-img-box" style="color:#94a3b8;padding:18px 8px;font-size:12px;">無附圖</div>`}
                     </div>
@@ -3919,7 +4360,7 @@
               <div class="rpt-keep-together">
                 <div class="rpt-card-head">
                   <span>#${idx + 1} ｜ 日期：${p.date} ｜ 樓層：${p.floor || '--'} ｜ 工種：${p.trade || '--'}</span>
-                  <span class="rpt-tag prog">${p.progressStatus || '施作中'}（附圖 ${imgUrls.length} 張）</span>
+                  <span class="rpt-tag prog">${p.progressStatus || '施作中'}（附圖 ${imgItems.length} 張）</span>
                 </div>
                 <div class="rpt-progress-text" style="margin-bottom:4px;">
                   <div style="font-weight:700;font-size:${bodyTitleSize};margin-bottom:2px;">施作工項：${p.summary || '--'}</div>
@@ -3927,10 +4368,10 @@
                   <div style="font-size:${bodyMetaSize};color:#64748b;margin-top:2px;">對應底圖：${p.floorplanName || '--'}</div>
                 </div>
                 <div class="rpt-photo-pair-row">
-                  ${firstRowImgs.map((src, i) => `
+                  ${firstRowImgs.map((pItem, i) => `
                     <div class="rpt-img-box">
-                      <img src="${src}" alt="施工進度相片 ${i + 1}" />
-                      <div class="rpt-img-cap">進度相片 #${i + 1}</div>
+                      <img src="${pItem.url}" alt="施工進度相片 ${i + 1}" />
+                      <div class="rpt-img-cap">${formatPhotoCaption(pItem, `進度相片 #${i + 1}`)}</div>
                     </div>
                   `).join('')}
                 </div>
@@ -4229,15 +4670,16 @@
         const progRecords = proj.records.filter((r) => r.type === 'progress');
         progRecords.forEach((rec) => {
           const dateSeg = rec.date || todayISO();
-          const floorSeg = sanitizePathSegment(rec.floor, '1F');
           const tradeSeg = sanitizePathSegment(rec.trade, '工種');
           const sumSeg = sanitizePathSegment(rec.summary, '施工進度').slice(0, 26);
-          const photos = getRecordPhotos(rec, 'before');
-          photos.forEach((dataUrl, idx) => {
+          const photoItems = getRecordPhotoItems(rec, 'before');
+          photoItems.forEach((pItem, idx) => {
+            const floorSeg = sanitizePathSegment(pItem.floor || rec.floor, '1F');
+            const tagSeg = (pItem.tags && pItem.tags.length > 0) ? `_${sanitizePathSegment(pItem.tags[0], '')}` : '';
             files.push({
               dirParts: ['進度'],
-              fileName: `${dateSeg}_${floorSeg}_${tradeSeg}_${sumSeg}_${String(idx + 1).padStart(2, '0')}.jpg`,
-              bytes: dataUrlToUint8Array(dataUrl),
+              fileName: `${dateSeg}_${floorSeg}${tagSeg}_${tradeSeg}_${sumSeg}_${String(idx + 1).padStart(2, '0')}.jpg`,
+              bytes: dataUrlToUint8Array(pItem.url),
               mime: 'image/jpeg'
             });
           });
@@ -4248,26 +4690,29 @@
         issueRecords.forEach((rec) => {
           const codeSeg = sanitizePathSegment(rec.issueCode, '缺失');
           const dateSeg = rec.date || todayISO();
-          const floorSeg = sanitizePathSegment(rec.floor, '1F');
           const tradeSeg = sanitizePathSegment(rec.trade, '工種');
           const statusSeg = sanitizePathSegment(rec.issueStatus, '待處理');
 
-          const beforePhotos = getRecordPhotos(rec, 'before');
-          beforePhotos.forEach((dataUrl, idx) => {
+          const beforeItems = getRecordPhotoItems(rec, 'before');
+          beforeItems.forEach((pItem, idx) => {
+            const floorSeg = sanitizePathSegment(pItem.floor || rec.floor, '1F');
+            const tagSeg = (pItem.tags && pItem.tags.length > 0) ? `_${sanitizePathSegment(pItem.tags[0], '')}` : '';
             files.push({
               dirParts: ['缺失'],
-              fileName: `${codeSeg}_${dateSeg}_${floorSeg}_${tradeSeg}_${statusSeg}_改善前_${String(idx + 1).padStart(2, '0')}.jpg`,
-              bytes: dataUrlToUint8Array(dataUrl),
+              fileName: `${codeSeg}_${dateSeg}_${floorSeg}${tagSeg}_${tradeSeg}_${statusSeg}_改善前_${String(idx + 1).padStart(2, '0')}.jpg`,
+              bytes: dataUrlToUint8Array(pItem.url),
               mime: 'image/jpeg'
             });
           });
 
-          const afterPhotos = getRecordPhotos(rec, 'after');
-          afterPhotos.forEach((dataUrl, idx) => {
+          const afterItems = getRecordPhotoItems(rec, 'after');
+          afterItems.forEach((pItem, idx) => {
+            const floorSeg = sanitizePathSegment(pItem.floor || rec.floor, '1F');
+            const tagSeg = (pItem.tags && pItem.tags.length > 0) ? `_${sanitizePathSegment(pItem.tags[0], '')}` : '';
             files.push({
               dirParts: ['缺失'],
-              fileName: `${codeSeg}_${dateSeg}_${floorSeg}_${tradeSeg}_${statusSeg}_改善後_${String(idx + 1).padStart(2, '0')}.jpg`,
-              bytes: dataUrlToUint8Array(dataUrl),
+              fileName: `${codeSeg}_${dateSeg}_${floorSeg}${tagSeg}_${tradeSeg}_${statusSeg}_改善後_${String(idx + 1).padStart(2, '0')}.jpg`,
+              bytes: dataUrlToUint8Array(pItem.url),
               mime: 'image/jpeg'
             });
           });
@@ -4348,10 +4793,11 @@
       function buildUnifiedJsonBackupObject() {
         const proj = getCurrentProject();
         return {
-          unifiedSchemaVersion: '3.1',
+          unifiedSchemaVersion: '3.2',
           exportedAt: new Date().toISOString(),
           currentProjectId: masterDB.currentProjectId,
           phraseGroups: masterDB.phraseGroups,
+          customTags: masterDB.customTags,
           project: proj,
           allProjects: masterDB.projects
         };
@@ -4391,51 +4837,67 @@
               if (Array.isArray(fp.images)) {
                 fp.images.forEach((im) => {
                   const url = im.dataUrl || (typeof im.blob === 'string' ? im.blob : null);
-                  if (url) imgs.push({ id: im.id || genId('fpimg'), name: im.name || fp.name, dataUrl: url, width: im.width || 1200, height: im.height || 820 });
+                  if (url) {
+                    imgs.push({
+                      id: im.id || genId('fpimg'),
+                      name: im.name || fp.name,
+                      floor: im.floor || fp.floor || '1F',
+                      tags: Array.isArray(im.tags) ? im.tags.filter(Boolean) : [],
+                      dataUrl: url,
+                      width: im.width || 1200,
+                      height: im.height || 820,
+                      updatedAt: im.updatedAt || Date.now()
+                    });
+                  }
                 });
               }
               if (Array.isArray(fp.imagesData)) {
                 fp.imagesData.forEach((im) => {
-                  if (im.dataUrl) imgs.push({ id: im.id || genId('fpimg'), name: im.name || fp.name, dataUrl: im.dataUrl, width: im.width || 1200, height: im.height || 820 });
+                  if (im.dataUrl) {
+                    imgs.push({
+                      id: im.id || genId('fpimg'),
+                      name: im.name || fp.name,
+                      floor: fp.floor || '1F',
+                      tags: [],
+                      dataUrl: im.dataUrl,
+                      width: im.width || 1200,
+                      height: im.height || 820,
+                      updatedAt: Date.now()
+                    });
+                  }
                 });
               }
-              if ( imgs.length === 0 && fp.imageDataUrl) {
-                imgs.push({ id: genId('fpimg'), name: fp.name, dataUrl: fp.imageDataUrl, width: fp.width || 1200, height: fp.height || 820 });
+              if (imgs.length === 0 && fp.imageDataUrl) {
+                imgs.push({ id: genId('fpimg'), name: fp.name, floor: fp.floor || '1F', tags: [], dataUrl: fp.imageDataUrl, width: fp.width || 1200, height: fp.height || 820, updatedAt: Date.now() });
               }
               return {
                 id: fp.id || genId('fp'),
                 floor: fp.floor || '1F',
                 name: fp.name || `${fp.floor || '1F'} 平面圖`,
+                tags: Array.isArray(fp.tags) ? fp.tags.filter(Boolean) : [],
                 images: imgs,
                 createdAt: fp.createdAt || Date.now()
               };
             });
 
             const records = recsSource.map((rec) => {
+              const normPhotoList = (arr) => (Array.isArray(arr) ? arr.map((it) => normalizePhotoItem(it)).filter(Boolean) : []);
               let beforePhotos = [];
               if (Array.isArray(rec.beforePhotos) && rec.beforePhotos.length > 0) {
-                beforePhotos = rec.beforePhotos.filter((u) => typeof u === 'string' && u.startsWith('data:'));
+                beforePhotos = normPhotoList(rec.beforePhotos);
               } else if (Array.isArray(rec.beforeDataUrls) && rec.beforeDataUrls.length > 0) {
-                beforePhotos = rec.beforeDataUrls.filter((u) => typeof u === 'string' && u.startsWith('data:'));
+                beforePhotos = normPhotoList(rec.beforeDataUrls);
               } else if (typeof rec.beforeDataUrl === 'string' && rec.beforeDataUrl.startsWith('data:')) {
-                beforePhotos = [rec.beforeDataUrl];
-              }
-
-              // Fallback: if record was bound to a floorplan in v2 and beforePhotos is empty, pull from floorplan images
-              if (beforePhotos.length === 0 && rec.floorplanId) {
-                const matchFp = floorplans.find((f) => f.id === rec.floorplanId);
-                if (matchFp && matchFp.images.length > 0) {
-                  beforePhotos = matchFp.images.map((im) => im.dataUrl).filter(Boolean);
-                }
+                beforePhotos = normPhotoList([rec.beforeDataUrl]);
               }
 
               let afterPhotos = [];
               if (Array.isArray(rec.afterPhotos) && rec.afterPhotos.length > 0) {
-                afterPhotos = rec.afterPhotos.filter((u) => typeof u === 'string' && u.startsWith('data:'));
+                afterPhotos = normPhotoList(rec.afterPhotos);
               } else if (Array.isArray(rec.afterDataUrls) && rec.afterDataUrls.length > 0) {
-                afterPhotos = rec.afterDataUrls.filter((u) => typeof u === 'string' && u.startsWith('data:'));
+                afterPhotos = normPhotoList(rec.afterDataUrls);
               } else if (typeof rec.afterDataUrl === 'string' && rec.afterDataUrl.startsWith('data:')) {
-                afterPhotos = [rec.afterDataUrl];
+                afterPhotos = normPhotoList([rec.afterDataUrl]);
               }
 
               return {
@@ -4478,6 +4940,9 @@
 
           if (Array.isArray(data.phraseGroups) && data.phraseGroups.length > 0) {
             masterDB.phraseGroups = data.phraseGroups;
+          }
+          if (Array.isArray(data.customTags) && data.customTags.length > 0) {
+            data.customTags.forEach((t) => addCustomTagGlobal(t));
           }
 
           if (Array.isArray(data.allProjects) && data.allProjects.length > 0) {
@@ -4542,17 +5007,41 @@
           editingFloorplanId: editFp ? editFp.id : null,
           floor: editFp ? editFp.floor : `${proj.floorplans.length + 1}F`,
           name: editFp ? editFp.name : '',
-          images: editFp && Array.isArray(editFp.images) ? editFp.images.map((im) => ({ ...im })) : []
+          selectedTags: editFp ? [...getFloorplanTags(editFp)] : [],
+          images: editFp && Array.isArray(editFp.images) ? editFp.images.map((im) => ({ ...im, tags: Array.isArray(im.tags) ? [...im.tags] : [] })) : []
         };
 
         document.getElementById('fpModalTitle').textContent = editFp
-          ? `管理／追加「${editFp.floor}」樓層 CAD 底圖`
-          : '匯入專案樓層 CAD 底圖（同樓層可收納多張）';
+          ? `管理／追加「${editFp.floor}」專門 CAD 底圖`
+          : '匯入專門樓層 CAD 底圖（可貼標籤、同樓層收納多張）';
         document.getElementById('fpFloorInput').value = masterDB.tempFpModal.floor;
         document.getElementById('fpNameInput').value = masterDB.tempFpModal.name;
         document.getElementById('fpFileInput').value = '';
+        renderFpModalTagChips();
         renderFpModalPreviewGrid();
         document.getElementById('floorplanModal').classList.remove('hidden');
+      }
+
+      function renderFpModalTagChips() {
+        const wrap = document.getElementById('fpModalTagChips');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        const proj = getCurrentProject();
+        const allTags = getProjectAllTags(proj);
+        if (!Array.isArray(masterDB.tempFpModal.selectedTags)) masterDB.tempFpModal.selectedTags = [];
+        allTags.forEach((tg) => {
+          const isSel = masterDB.tempFpModal.selectedTags.includes(tg);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tag-chip ${isSel ? 'active' : ''}`;
+          btn.textContent = `#${tg}`;
+          btn.addEventListener('click', () => {
+            if (isSel) masterDB.tempFpModal.selectedTags = masterDB.tempFpModal.selectedTags.filter((x) => x !== tg);
+            else masterDB.tempFpModal.selectedTags.push(tg);
+            renderFpModalTagChips();
+          });
+          wrap.appendChild(btn);
+        });
       }
 
       function renderFpModalPreviewGrid() {
@@ -4563,26 +5052,41 @@
         badge.textContent = `共 ${list.length} 張圖面`;
 
         if (list.length === 0) {
-          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:12px;padding:12px;">尚未選取圖檔（請從上方選擇一張或多張樓層 CAD 底圖）</div>`;
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:12px;padding:12px;">尚未選取圖檔（先點選上方標籤，再從下方選擇一張或多張 CAD 底圖）</div>`;
           return;
         }
 
         const galleryItems = list.map((im, i) => ({
           url: im.dataUrl,
-          caption: `${im.name || `底圖 #${i + 1}`} (${i + 1}/${list.length})`
+          caption: `${im.name || `底圖 #${i + 1}`}${Array.isArray(im.tags) && im.tags.length ? ` [${im.tags.map((t) => `#${t}`).join(' ')}]` : ''} (${i + 1}/${list.length})`
         }));
 
         list.forEach((im, idx) => {
           const item = document.createElement('div');
           item.className = 'thumb-item';
           item.title = im.name || `圖面 #${idx + 1}`;
+          const tagSummary = Array.isArray(im.tags) && im.tags.length > 0 ? im.tags.map((t) => `#${t}`).join(' ') : '＋貼標籤';
           item.innerHTML = `
             <img src="${im.dataUrl}" alt="${im.name || ''}" />
             <button type="button" class="thumb-del" title="移除此張圖面">✕</button>
+            <div class="thumb-meta-pill" title="點擊修改此張 CAD 圖的名稱與標籤">${tagSummary}</div>
           `;
           item.querySelector('img').addEventListener('click', () => openLightboxGallery(galleryItems, idx));
           item.querySelector('.thumb-del').addEventListener('click', () => {
             list.splice(idx, 1);
+            renderFpModalPreviewGrid();
+          });
+          item.querySelector('.thumb-meta-pill').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const newName = prompt('修改此張 CAD 圖名稱：', im.name || '');
+            if (newName !== null && newName.trim()) im.name = newName.trim();
+            const newTagsStr = prompt('修改此張 CAD 圖標籤（多個標籤用逗號或空白分隔）：', (im.tags || []).join(', '));
+            if (newTagsStr !== null) {
+              const parsed = newTagsStr.split(/[、,，;\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
+              parsed.forEach((t) => addCustomTagGlobal(t));
+              im.tags = parsed;
+            }
+            renderFpModalTagChips();
             renderFpModalPreviewGrid();
           });
           grid.appendChild(item);
@@ -4944,7 +5448,7 @@
         bindDraftInput('recIssueStatusSelect', 'issueStatus');
         bindDraftInput('recNoteInput', 'note');
 
-        // Method B: Selecting a floorplan from dropdown loads its photos into the draft
+        // Selecting a CAD floorplan updates floor & batch floor metadata (without overwriting already-uploaded site photos)
         document.getElementById('recFloorplanSelect').addEventListener('change', (e) => {
           const fpId = e.target.value;
           masterDB.draft.floorplanId = fpId;
@@ -4952,13 +5456,43 @@
           const fp = proj ? proj.floorplans.find((f) => f.id === fpId) : null;
           if (fp) {
             masterDB.draft.floor = fp.floor;
+            masterDB.draft.batchFloor = parseFloorTokens(fp.floor)[0] || fp.floor;
             document.getElementById('recFloorInput').value = fp.floor;
-            masterDB.draft.beforePhotos = (fp.images || []).map((im) => im.dataUrl).filter(Boolean);
-          } else {
-            masterDB.draft.beforePhotos = [];
           }
           commitMasterDB();
-          renderDraftPhotoGrid('before');
+          renderDraftBatchMetaChips();
+        });
+
+        document.getElementById('draftBatchFloorCustom').addEventListener('input', (e) => {
+          masterDB.draft.batchFloor = e.target.value.trim().toUpperCase();
+          commitMasterDB();
+          renderDraftBatchMetaChips();
+        });
+
+        document.getElementById('btnDraftAddTag').addEventListener('click', () => {
+          const inp = document.getElementById('draftNewTagInput');
+          const added = addCustomTagGlobal(inp.value);
+          if (!added) return;
+          if (!Array.isArray(masterDB.draft.batchTags)) masterDB.draft.batchTags = [];
+          if (!masterDB.draft.batchTags.includes(added)) masterDB.draft.batchTags.push(added);
+          inp.value = '';
+          commitMasterDB(true);
+          renderDraftBatchMetaChips();
+          renderVisualCalendarAndFloorChips();
+          showToast(`✔ 已新增共用標籤 #${added}`);
+        });
+
+        document.getElementById('btnFpAddTag').addEventListener('click', () => {
+          const inp = document.getElementById('fpNewTagInput');
+          const added = addCustomTagGlobal(inp.value);
+          if (!added) return;
+          if (!Array.isArray(masterDB.tempFpModal.selectedTags)) masterDB.tempFpModal.selectedTags = [];
+          if (!masterDB.tempFpModal.selectedTags.includes(added)) masterDB.tempFpModal.selectedTags.push(added);
+          inp.value = '';
+          commitMasterDB(true);
+          renderFpModalTagChips();
+          renderVisualCalendarAndFloorChips();
+          showToast(`✔ 已新增共用 CAD 標籤 #${added}`);
         });
 
         document.getElementById('btnClearNote').addEventListener('click', () => {
@@ -4978,14 +5512,24 @@
           closeRecordDialogModal();
         });
 
-        // Photo Upload in Inline Record Form (Immediately converted to DataURL and saved in draft)
+        // Photo Upload in Record Form (Auto-attaches selected batch Floor & Custom Tags!)
         document.getElementById('recBeforeFileInput').addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []);
           if (files.length === 0) return;
-          showToast(`正在轉檔並自動暫存 ${files.length} 張相片...`);
+          const activeFloor = String(masterDB.draft.batchFloor || parseFloorTokens(masterDB.draft.floor)[0] || '').trim().toUpperCase();
+          const activeTags = Array.isArray(masterDB.draft.batchTags) ? [...masterDB.draft.batchTags] : [];
+          showToast(`正在轉檔並自動標記 ${files.length} 張相片...`);
           for (const f of files) {
             const res = await imageSourceToCompressedDataUrl(f);
-            if (res && res.dataUrl) masterDB.draft.beforePhotos.push(res.dataUrl);
+            if (res && res.dataUrl) {
+              masterDB.draft.beforePhotos.push({
+                id: genId('ph'),
+                url: res.dataUrl,
+                floor: activeFloor,
+                tags: [...activeTags],
+                source: 'upload'
+              });
+            }
           }
           e.target.value = '';
           await commitMasterDB(true);
@@ -4995,10 +5539,20 @@
         document.getElementById('recAfterFileInput').addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []);
           if (files.length === 0) return;
+          const activeFloor = String(masterDB.draft.batchFloor || parseFloorTokens(masterDB.draft.floor)[0] || '').trim().toUpperCase();
+          const activeTags = Array.isArray(masterDB.draft.batchTags) ? [...masterDB.draft.batchTags] : [];
           showToast(`正在轉檔並自動暫存 ${files.length} 張改善後相片...`);
           for (const f of files) {
             const res = await imageSourceToCompressedDataUrl(f);
-            if (res && res.dataUrl) masterDB.draft.afterPhotos.push(res.dataUrl);
+            if (res && res.dataUrl) {
+              masterDB.draft.afterPhotos.push({
+                id: genId('ph'),
+                url: res.dataUrl,
+                floor: activeFloor,
+                tags: [...activeTags],
+                source: 'upload'
+              });
+            }
           }
           masterDB.draft.issueStatus = '已結案';
           document.getElementById('recIssueStatusSelect').value = '已結案';
@@ -5007,7 +5561,7 @@
           renderDraftPhotoGrid('after');
         });
 
-        // Save Record to Unified Database (with Method 1 Append/Merge Sync to Floorplan Library)
+        // Save Record to Unified Database (Pure CAD Library Separation: site photos NEVER pollute CAD floorplan library!)
         document.getElementById('btnSaveRecord').addEventListener('click', async () => {
           let proj = getCurrentProject();
           if (!proj) {
@@ -5019,41 +5573,22 @@
           const type = d.type || 'progress';
           const date = d.date || todayISO();
           const trade = d.trade || '基礎燈具安裝';
-          let fpObj = proj.floorplans.find((f) => f.id === d.floorplanId);
-          const floor = (d.floor || '').trim() || (fpObj ? fpObj.floor : '1F');
-          if (!fpObj) {
-            fpObj = proj.floorplans.find((f) => (f.floor || '').toUpperCase() === floor.toUpperCase()) || null;
-          }
+          const fpObj = proj.floorplans.find((f) => f.id === d.floorplanId) || null;
 
-          // Method 1 Append/Merge Sync: Only sync to Floorplan Library when a record explicitly binds a floorplan (or already had one)
-          const isEditingExisting = Boolean(d.editingRecordId);
-          const shouldSyncFloorplan = Boolean(d.floorplanId && fpObj);
-          const prevFpImgs = fpObj && Array.isArray(fpObj.images) ? fpObj.images : [];
-          let finalFpImgs = [...prevFpImgs];
+          const normBefore = (d.beforePhotos || []).map((p) => normalizePhotoItem(p)).filter(Boolean);
+          const normAfter = type === 'issue' ? (d.afterPhotos || []).map((p) => normalizePhotoItem(p)).filter(Boolean) : [];
 
-          if (shouldSyncFloorplan) {
-            d.beforePhotos.forEach((dataUrl) => {
-              if (!finalFpImgs.some((im) => im.dataUrl === dataUrl)) {
-                const baseTitle = fpObj.name || `${floor} 平面圖`;
-                finalFpImgs.push({
-                  id: genId('fpimg'),
-                  name: `${baseTitle} (${finalFpImgs.length + 1})`,
-                  dataUrl,
-                  width: 1200,
-                  height: 820
-                });
-              }
-            });
-            fpObj.floor = floor;
-            fpObj.images = finalFpImgs;
-          }
+          // Auto-aggregate floors from typed input + individual photo floors
+          const floorSet = new Set(parseFloorTokens(d.floor));
+          normBefore.forEach((p) => parseFloorTokens(p.floor).forEach((f) => floorSet.add(f)));
+          normAfter.forEach((p) => parseFloorTokens(p.floor).forEach((f) => floorSet.add(f)));
+          if (floorSet.size === 0 && fpObj) parseFloorTokens(fpObj.floor).forEach((f) => floorSet.add(f));
+          const floor = (d.floor || '').trim()
+            ? (floorSet.size > parseFloorTokens(d.floor).length ? Array.from(floorSet).join('、') : (d.floor || '').trim())
+            : (floorSet.size > 0 ? Array.from(floorSet).join('、') : '1F');
 
-          const syncedFpId = shouldSyncFloorplan ? fpObj.id : '';
-          const syncedFpName = shouldSyncFloorplan ? fpObj.name : (d.floorplanId ? `${floor} 平面圖` : '未綁定底圖（獨立現場相片）');
-
-          const recordPhotos = d.beforePhotos.length > 0
-            ? [...d.beforePhotos]
-            : (shouldSyncFloorplan ? finalFpImgs.map((im) => im.dataUrl).filter(Boolean) : []);
+          const syncedFpId = fpObj ? fpObj.id : '';
+          const syncedFpName = fpObj ? fpObj.name : '獨立現場相片';
 
           const recObj = {
             id: d.editingRecordId || genId('rec'),
@@ -5071,30 +5606,14 @@
             issueStatus: type === 'issue' ? (d.issueStatus || '待處理') : '',
             resolvedDate: type === 'issue' && d.issueStatus === '已結案' ? todayISO() : '',
             note: (d.note || '').trim(),
-            beforePhotos: recordPhotos,
-            afterPhotos: type === 'issue' ? [...d.afterPhotos] : [],
+            beforePhotos: normBefore,
+            afterPhotos: normAfter,
             createdAt: Date.now()
           };
 
           const existIdx = proj.records.findIndex((r) => r.id === recObj.id);
           if (existIdx >= 0) proj.records[existIdx] = recObj;
           else proj.records.unshift(recObj);
-
-          // Append new floorplan images to other records that explicitly bound the same floorplanId (without overwriting their own extra photos!)
-          if (syncedFpId && finalFpImgs.length > 0) {
-            const allFpDataUrls = finalFpImgs.map((im) => im.dataUrl).filter(Boolean);
-            proj.records.forEach((other) => {
-              if (other.id !== recObj.id && other.floorplanId === syncedFpId) {
-                other.floorplanName = syncedFpName;
-                other.floor = floor;
-                const existingUrls = extractPhotoUrlList(other.beforePhotos);
-                allFpDataUrls.forEach((u) => {
-                  if (!existingUrls.includes(u)) existingUrls.push(u);
-                });
-                other.beforePhotos = existingUrls;
-              }
-            });
-          }
 
           masterDB.selectedDate = date;
           masterDB.draft = createEmptyDraft(date);
@@ -5105,11 +5624,11 @@
           await commitMasterDB(true);
           renderAll();
           showToast(type === 'issue'
-            ? `✔ 已儲存缺失紀錄 ${recObj.issueCode} 並同步單一資料庫`
-            : `✔ 已儲存施工進度「${recObj.summary}」並同步單一資料庫`);
+            ? `✔ 已儲存缺失紀錄 ${recObj.issueCode} 至共用單一資料庫`
+            : `✔ 已儲存施工進度「${recObj.summary}」至共用單一資料庫`);
         });
 
-        // Floorplan Modal Events
+        // Floorplan Modal Events (Dedicated Pure CAD Library with High-Res 2400px + Custom Tags)
         document.getElementById('btnQuickOpenFpModal').addEventListener('click', () => openFloorplanModal(null));
         document.getElementById('btnOpenFpModalMain').addEventListener('click', () => openFloorplanModal(null));
         document.getElementById('btnCloseFpModal').addEventListener('click', () => document.getElementById('floorplanModal').classList.add('hidden'));
@@ -5118,25 +5637,29 @@
         document.getElementById('fpFileInput').addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []);
           if (files.length === 0) return;
-          showToast(`正在轉檔載入 ${files.length} 張 CAD 底圖...`);
+          const activeFloor = document.getElementById('fpFloorInput').value.trim() || '1F';
+          const activeTags = Array.isArray(masterDB.tempFpModal.selectedTags) ? [...masterDB.tempFpModal.selectedTags] : [];
+          showToast(`正在以高解析度 (2400px) 載入 ${files.length} 張 CAD 底圖...`);
           for (const f of files) {
             const baseName = (f.name || '').replace(/\.[^/.]+$/, '').trim();
-            const res = await imageSourceToCompressedDataUrl(f);
+            const res = await imageSourceToCompressedDataUrl(f, 2400, 0.88);
             if (res && res.dataUrl) {
               masterDB.tempFpModal.images.push({
                 id: genId('fpimg'),
                 name: baseName || '平面圖',
+                floor: activeFloor,
+                tags: [...activeTags],
                 dataUrl: res.dataUrl,
                 width: res.width,
-                height: res.height
+                height: res.height,
+                updatedAt: Date.now()
               });
             }
           }
           if (!document.getElementById('fpNameInput').value.trim()) {
-            const fl = document.getElementById('fpFloorInput').value.trim() || '1F';
             document.getElementById('fpNameInput').value = files.length === 1
-              ? (files[0].name.replace(/\.[^/.]+$/, '') || `${fl} 平面圖`)
-              : `${fl} 平面與系統套圖`;
+              ? (files[0].name.replace(/\.[^/.]+$/, '') || `${activeFloor} CAD 底圖`)
+              : `${activeFloor} CAD 平面套圖`;
           }
           e.target.value = '';
           renderFpModalPreviewGrid();
@@ -5146,13 +5669,19 @@
           const proj = getCurrentProject();
           if (!proj) return;
           const floor = document.getElementById('fpFloorInput').value.trim() || '1F';
-          const name = document.getElementById('fpNameInput').value.trim() || `${floor} 平面圖`;
+          const name = document.getElementById('fpNameInput').value.trim() || `${floor} CAD 底圖`;
+          const selectedTags = Array.isArray(masterDB.tempFpModal.selectedTags) ? [...masterDB.tempFpModal.selectedTags] : [];
 
           let targetFp = masterDB.tempFpModal.editingFloorplanId
             ? proj.floorplans.find((f) => f.id === masterDB.tempFpModal.editingFloorplanId)
             : proj.floorplans.find((f) => (f.floor || '').toUpperCase() === floor.toUpperCase());
 
-          let finalImages = [...masterDB.tempFpModal.images];
+          let finalImages = masterDB.tempFpModal.images.map((im) => ({
+            ...im,
+            floor,
+            tags: Array.isArray(im.tags) && im.tags.length > 0 ? im.tags : [...selectedTags],
+            updatedAt: im.updatedAt || Date.now()
+          }));
           if (finalImages.length === 0 && (!targetFp || masterDB.tempFpModal.editingFloorplanId)) {
             alert('請先選擇至少一張 CAD 底圖圖檔');
             return;
@@ -5168,35 +5697,23 @@
           if (targetFp) {
             targetFp.floor = floor;
             targetFp.name = fpName;
+            targetFp.tags = Array.from(new Set([...(targetFp.tags || []), ...selectedTags]));
             targetFp.images = finalImages;
           } else {
             proj.floorplans.push({
               id: fpId,
               floor,
               name: fpName,
+              tags: selectedTags,
               images: finalImages,
               createdAt: Date.now()
             });
           }
 
-          // Two-way sync: append updated floorplan photos to records explicitly bound to this floorplan without wiping their own photos
-          const syncedDataUrls = finalImages.map((im) => im.dataUrl).filter(Boolean);
-          proj.records.forEach((rec) => {
-            if (rec.floorplanId === fpId) {
-              rec.floorplanName = fpName;
-              rec.floor = floor;
-              const existingUrls = extractPhotoUrlList(rec.beforePhotos);
-              syncedDataUrls.forEach((u) => {
-                if (!existingUrls.includes(u)) existingUrls.push(u);
-              });
-              rec.beforePhotos = existingUrls;
-            }
-          });
-
           document.getElementById('floorplanModal').classList.add('hidden');
           await commitMasterDB(true);
           renderAll();
-          showToast(`✔ 已儲存「${floor}」底圖群組並同步更新關聯紀錄`);
+          showToast(`✔ 已儲存「${floor}」專門 CAD 底圖至共用資料庫（畫布可立即調用）`);
         });
 
         // Lightbox (Prev / Next Button, Keyboard Arrow Keys & Touch Swipe Navigation)
@@ -5282,7 +5799,36 @@
         });
       }
 
-      /* ==================== 13. Bootstrap & Auto-Recovery ==================== */
+      /* ==================== 13. Bootstrap, Cross-Tab Live Sync & Auto-Recovery ==================== */
+      async function syncFromSharedDB(silent = false) {
+        const dbRec = await unifiedDB.readMasterRecord();
+        if (!dbRec || !dbRec.payload || !Array.isArray(dbRec.payload.projects)) return;
+        if (dbRec.updatedAt && dbRec.updatedAt <= lastDbWriteStamp) return;
+        lastDbWriteStamp = dbRec.updatedAt || Date.now();
+        const saved = dbRec.payload;
+        masterDB.projects = saved.projects;
+        if (saved.currentProjectId) masterDB.currentProjectId = saved.currentProjectId;
+        if (Array.isArray(saved.customTags) && saved.customTags.length > 0) {
+          masterDB.customTags = saved.customTags;
+        }
+        renderAll();
+        if (!silent) showToast('🔄 已同步共用資料庫最新紀錄與 CAD 底圖', 2000);
+      }
+
+      if (dbSyncChannel) {
+        dbSyncChannel.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'db_updated' && ev.data.origin !== 'pm') {
+            syncFromSharedDB(false);
+          }
+        };
+      }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === DB_PING_KEY) syncFromSharedDB(false);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncFromSharedDB(true);
+      });
+
       async function init() {
         const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
         applyTheme(savedTheme);
@@ -5292,7 +5838,9 @@
         bindEvents();
 
         // 1. Load Unified Master Database
-        const savedMaster = await unifiedDB.readMaster();
+        const dbRec = await unifiedDB.readMasterRecord();
+        const savedMaster = dbRec ? dbRec.payload : null;
+        if (dbRec && dbRec.updatedAt) lastDbWriteStamp = dbRec.updatedAt;
         if (savedMaster && Array.isArray(savedMaster.projects)) {
           masterDB.projects = savedMaster.projects;
           masterDB.currentProjectId = savedMaster.currentProjectId || (masterDB.projects[0]?.id || null);
@@ -5300,6 +5848,7 @@
           masterDB.dateScope = savedMaster.dateScope || 'all';
           masterDB.activeCategory = savedMaster.activeCategory || 'all';
           masterDB.floorFilter = savedMaster.floorFilter || 'ALL';
+          masterDB.tagFilter = savedMaster.tagFilter || 'ALL';
           masterDB.calendarCollapsed = Boolean(savedMaster.calendarCollapsed);
           masterDB.recordModalOpen = Boolean(savedMaster.recordModalOpen);
           if (Array.isArray(savedMaster.phraseGroups) && savedMaster.phraseGroups.length > 0) {
@@ -5307,6 +5856,9 @@
           }
           if (savedMaster.activePhraseGroupId) {
             masterDB.activePhraseGroupId = savedMaster.activePhraseGroupId;
+          }
+          if (Array.isArray(savedMaster.customTags) && savedMaster.customTags.length > 0) {
+            masterDB.customTags = savedMaster.customTags;
           }
           if (savedMaster.draft) {
             masterDB.draft = { ...createEmptyDraft(masterDB.selectedDate), ...savedMaster.draft };
