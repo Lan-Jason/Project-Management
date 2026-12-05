@@ -666,6 +666,60 @@
       color: #ffffff;
     }
 
+    .tag-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-panel-2);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+
+    .tag-chip-wrap.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+    }
+
+    .tag-chip-wrap .tag-chip-main {
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: var(--purple-bright);
+    }
+
+    .tag-chip-wrap.active .tag-chip-main {
+      color: #ffffff;
+    }
+
+    .tag-chip-act {
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: transparent;
+      border: none;
+      border-left: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 0;
+      color: var(--text-sub);
+    }
+
+    .tag-chip-wrap.active .tag-chip-act {
+      color: rgba(255, 255, 255, 0.9);
+      border-left-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .tag-chip-act:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+    }
+
+    .tag-chip-act.del:hover {
+      background: rgba(225, 29, 72, 0.35);
+      color: #fda4af;
+    }
+
     .batch-meta-bar {
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -1984,10 +2038,17 @@
                   <button type="button" id="btnQuickOpenFpModal" class="btn-secondary btn-xs" title="匯入或管理樓層 CAD 底圖">＋匯入CAD圖</button>
                 </div>
 
-                <!-- Custom Tag Quick Filter (Synced with CAD Canvas & Photos) -->
-                <div id="tagChipsBar" class="floor-chips-bar" style="padding-top:6px;">
-                  <span style="font-size:11.5px;font-weight:800;color:var(--purple-bright);">標籤篩選：</span>
-                  <div id="tagFilterChips" style="display:flex;gap:5px;flex-wrap:wrap;flex:1;"></div>
+                <!-- Custom Tag Quick Filter (Synced with CAD Canvas & Photos, with Safe Manage Toggle 3.A) -->
+                <div id="tagChipsBar" class="floor-chips-bar" style="padding-top:6px;flex-direction:column;align-items:stretch;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:11.5px;font-weight:800;color:var(--purple-bright);">標籤篩選：</span>
+                    <div id="tagFilterChips" style="display:flex;gap:5px;flex-wrap:wrap;flex:1;"></div>
+                    <button type="button" id="btnToggleMainTagManage" class="btn-secondary btn-xs" title="新增、編輯或刪除共用標籤">⚙️ 管理標籤</button>
+                  </div>
+                  <div id="mainTagAddRow" class="hidden" style="display:flex;gap:5px;align-items:center;">
+                    <input type="text" id="mainNewTagInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="輸入新自定義標籤名稱..." />
+                    <button type="button" id="btnMainAddTag" class="btn-primary btn-xs">＋新增標籤</button>
+                  </div>
                 </div>
 
                 <!-- Quick Action Trigger Buttons for Record Dialog Modal -->
@@ -2184,7 +2245,10 @@
           </div>
         </div>
         <div class="field-group">
-          <label class="field-label">CAD 圖面標籤（點選多組標籤，方便於專案與畫布中快速篩選調用）</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <label class="field-label">CAD 圖面標籤（點選多組標籤，方便於專案與畫布中快速篩選調用）</label>
+            <button type="button" id="btnToggleFpTagManage" class="btn-secondary btn-xs">⚙️ 管理標籤</button>
+          </div>
           <div class="batch-meta-bar">
             <div id="fpModalTagChips" class="batch-meta-row"></div>
             <div style="display:flex;gap:5px;align-items:center;">
@@ -2355,6 +2419,7 @@
             <div class="batch-meta-row">
               <span style="font-size:11px;font-weight:800;color:var(--purple-bright);">相片標籤：</span>
               <div id="draftBatchTagChips" class="batch-meta-row" style="flex:1;"></div>
+              <button type="button" id="btnToggleDraftTagManage" class="btn-secondary btn-xs">⚙️ 管理標籤</button>
             </div>
             <div style="display:flex;gap:5px;align-items:center;">
               <input type="text" id="draftNewTagInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="新增自定義標籤（與 CAD 畫布共用）..." />
@@ -2430,6 +2495,7 @@
           <div class="batch-meta-row">
             <span style="font-size:11.5px;font-weight:800;color:var(--purple-bright);">自定義標籤：</span>
             <div id="lbTagChips" class="batch-meta-row" style="flex:1;"></div>
+            <button type="button" id="btnToggleLbTagManage" class="btn-secondary btn-xs">⚙️ 管理標籤</button>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <input type="text" id="lbNewTagInput" class="pm-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱並加入（與畫布共用）..." />
@@ -2813,6 +2879,7 @@
         phraseGroups: JSON.parse(JSON.stringify(DEFAULT_PHRASE_GROUPS)),
         activePhraseGroupId: 'grp_floor',
         phraseManageOpen: false,
+        tagManageOpen: false,
         customTags: [...DEFAULT_CUSTOM_TAGS],
         calYear: new Date().getFullYear(),
         calMonth: new Date().getMonth(),
@@ -2987,19 +3054,140 @@
 
       /* ==================== 3. Unified Project, Photo, Floor & Tag Helpers ==================== */
       function ensureValidCustomTags() {
-        if (!Array.isArray(masterDB.customTags) || masterDB.customTags.length === 0) {
+        if (!Array.isArray(masterDB.customTags)) {
           masterDB.customTags = [...DEFAULT_CUSTOM_TAGS];
         }
       }
 
       function addCustomTagGlobal(tagStr) {
         ensureValidCustomTags();
-        const cleaned = String(tagStr || '').trim();
+        const cleaned = String(tagStr || '').replace(/^#/, '').trim();
         if (!cleaned) return '';
         if (!masterDB.customTags.includes(cleaned)) {
           masterDB.customTags.push(cleaned);
         }
         return cleaned;
+      }
+
+      // Option 2.B: Edit/rename tag ONLY in the customizable tag pool (existing photos keep their original labels untouched)
+      function renameCustomTagGlobal(oldTag, newTagRaw) {
+        ensureValidCustomTags();
+        const newTag = String(newTagRaw || '').replace(/^#/, '').trim();
+        if (!newTag || newTag === oldTag) return false;
+        const idx = masterDB.customTags.indexOf(oldTag);
+        if (idx < 0) return false;
+        if (masterDB.customTags.includes(newTag)) {
+          masterDB.customTags.splice(idx, 1);
+        } else {
+          masterDB.customTags[idx] = newTag;
+        }
+        if (masterDB.tagFilter === oldTag) masterDB.tagFilter = newTag;
+        if (Array.isArray(masterDB.draft.batchTags)) {
+          masterDB.draft.batchTags = Array.from(new Set(masterDB.draft.batchTags.map((t) => (t === oldTag ? newTag : t))));
+        }
+        if (Array.isArray(masterDB.tempFpModal.selectedTags)) {
+          masterDB.tempFpModal.selectedTags = Array.from(new Set(masterDB.tempFpModal.selectedTags.map((t) => (t === oldTag ? newTag : t))));
+        }
+        return true;
+      }
+
+      // Option 2.B: Delete tag ONLY from the customizable tag pool (existing photos keep their original labels untouched)
+      function deleteCustomTagGlobal(tagToDel) {
+        ensureValidCustomTags();
+        const beforeLen = masterDB.customTags.length;
+        masterDB.customTags = masterDB.customTags.filter((t) => t !== tagToDel);
+        if (masterDB.tagFilter === tagToDel) masterDB.tagFilter = 'ALL';
+        if (Array.isArray(masterDB.draft.batchTags)) {
+          masterDB.draft.batchTags = masterDB.draft.batchTags.filter((t) => t !== tagToDel);
+        }
+        if (Array.isArray(masterDB.tempFpModal.selectedTags)) {
+          masterDB.tempFpModal.selectedTags = masterDB.tempFpModal.selectedTags.filter((t) => t !== tagToDel);
+        }
+        return masterDB.customTags.length !== beforeLen;
+      }
+
+      function syncTagManageToggleButtons() {
+        const isOpen = Boolean(masterDB.tagManageOpen);
+        ['btnToggleMainTagManage', 'btnToggleFpTagManage', 'btnToggleDraftTagManage', 'btnToggleLbTagManage'].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.className = isOpen ? 'btn-primary btn-xs' : 'btn-secondary btn-xs';
+          btn.textContent = isOpen ? '✔ 完成管理' : '⚙️ 管理標籤';
+        });
+        const mainAddRow = document.getElementById('mainTagAddRow');
+        if (mainAddRow) mainAddRow.classList.toggle('hidden', !isOpen);
+      }
+
+      function refreshAllTagZones() {
+        syncTagManageToggleButtons();
+        renderVisualCalendarAndFloorChips();
+        renderDraftBatchMetaChips();
+        renderFpModalTagChips();
+        const lbModal = document.getElementById('lightboxModal');
+        if (lbModal && !lbModal.classList.contains('hidden')) {
+          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
+          renderLightboxTagEditorUI(cur);
+        }
+      }
+
+      // Shared Managed Tag Chip Builder (Option 3.A: Normal tap selects; Manage mode reveals ✏️ edit & ✕ delete)
+      function createManagedTagChipEl(tagText, { isActive = false, editable = true, onSelect }) {
+        const isManage = Boolean(masterDB.tagManageOpen) && editable;
+        if (!isManage) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tag-chip ${isActive ? 'active' : ''}`;
+          btn.textContent = `#${tagText}`;
+          btn.addEventListener('click', onSelect);
+          return btn;
+        }
+
+        const wrap = document.createElement('span');
+        wrap.className = `tag-chip-wrap ${isActive ? 'active' : ''}`;
+
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'tag-chip-main';
+        mainBtn.textContent = `#${tagText}`;
+        mainBtn.addEventListener('click', onSelect);
+        wrap.appendChild(mainBtn);
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'tag-chip-act';
+        editBtn.textContent = '✏️';
+        editBtn.title = `編輯標籤「#${tagText}」`;
+        editBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const newName = prompt('編輯標籤名稱（不影響舊照片既有標籤）：', tagText);
+          if (!newName || !newName.trim() || newName.trim() === tagText) return;
+          if (renameCustomTagGlobal(tagText, newName)) {
+            await commitMasterDB(true);
+            refreshAllTagZones();
+            renderRightCategorizedZone();
+            showToast(`✔ 已更新標籤為 #${newName.replace(/^#/, '').trim()}`);
+          }
+        });
+        wrap.appendChild(editBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'tag-chip-act del';
+        delBtn.textContent = '✕';
+        delBtn.title = `刪除標籤「#${tagText}」`;
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (!confirm(`確定要從標籤區刪除「#${tagText}」嗎？（已貼在舊照片上的文字不受影響）`)) return;
+          if (deleteCustomTagGlobal(tagText)) {
+            await commitMasterDB(true);
+            refreshAllTagZones();
+            renderRightCategorizedZone();
+            showToast(`已刪除標籤 #${tagText}`);
+          }
+        });
+        wrap.appendChild(delBtn);
+
+        return wrap;
       }
 
       // Split multi-floor strings like "4F、5F、R1F" or "1F, 2F / B1" into normalized uppercase tokens
@@ -3091,14 +3279,9 @@
         return Array.from(set).sort();
       }
 
-      function getProjectAllTags(proj) {
+      function getProjectAllTags() {
         ensureValidCustomTags();
-        const set = new Set(masterDB.customTags);
-        if (proj) {
-          (proj.floorplans || []).forEach((fp) => getFloorplanTags(fp).forEach((t) => set.add(t)));
-          (proj.records || []).forEach((r) => getRecordTags(r).forEach((t) => set.add(t)));
-        }
-        return Array.from(set);
+        return [...masterDB.customTags];
       }
 
       function recordMatchesFloorFilter(rec, floorFilter) {
@@ -3385,26 +3568,36 @@
           createFloorChip(cadCnt > 0 ? `${fl} (${cadCnt}CAD)` : fl, fl);
         });
 
-        // Custom Tag Filter Chips (Shared across CAD Library, Photos, and CAD Canvas)
+        // Custom Tag Filter Chips (Shared customizable pool with safe 3.A Manage Mode)
         const tagWrap = document.getElementById('tagFilterChips');
         if (tagWrap) {
           tagWrap.innerHTML = '';
-          const allTags = getProjectAllTags(proj);
-          const createTagChip = (label, val) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `tag-chip ${masterDB.tagFilter === val ? 'active' : ''}`;
-            btn.textContent = label;
-            btn.addEventListener('click', () => {
-              masterDB.tagFilter = val;
-              commitMasterDB();
-              renderAll();
+          const allTags = getProjectAllTags();
+          const allBtn = document.createElement('button');
+          allBtn.type = 'button';
+          allBtn.className = `tag-chip ${masterDB.tagFilter === 'ALL' ? 'active' : ''}`;
+          allBtn.textContent = '全部標籤';
+          allBtn.addEventListener('click', () => {
+            masterDB.tagFilter = 'ALL';
+            commitMasterDB();
+            renderAll();
+          });
+          tagWrap.appendChild(allBtn);
+
+          allTags.forEach((tg) => {
+            const chipEl = createManagedTagChipEl(tg, {
+              isActive: masterDB.tagFilter === tg,
+              editable: true,
+              onSelect: () => {
+                masterDB.tagFilter = tg;
+                commitMasterDB();
+                renderAll();
+              }
             });
-            tagWrap.appendChild(btn);
-          };
-          createTagChip('全部標籤', 'ALL');
-          allTags.forEach((tg) => createTagChip(`#${tg}`, tg));
+            tagWrap.appendChild(chipEl);
+          });
         }
+        syncTagManageToggleButtons();
       }
 
       /* ==================== 7. Record Dialog Modal & Customizable Phrase Groups ==================== */
@@ -3577,22 +3770,23 @@
         const tagWrap = document.getElementById('draftBatchTagChips');
         if (tagWrap) {
           tagWrap.innerHTML = '';
-          const allTags = getProjectAllTags(proj);
+          const allTags = getProjectAllTags();
           allTags.forEach((tg) => {
             const isSel = d.batchTags.includes(tg);
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `tag-chip ${isSel ? 'active' : ''}`;
-            btn.textContent = `#${tg}`;
-            btn.addEventListener('click', () => {
-              if (isSel) d.batchTags = d.batchTags.filter((x) => x !== tg);
-              else d.batchTags.push(tg);
-              commitMasterDB();
-              renderDraftBatchMetaChips();
+            const chipEl = createManagedTagChipEl(tg, {
+              isActive: isSel,
+              editable: true,
+              onSelect: () => {
+                if (isSel) d.batchTags = d.batchTags.filter((x) => x !== tg);
+                else d.batchTags.push(tg);
+                commitMasterDB();
+                renderDraftBatchMetaChips();
+              }
             });
-            tagWrap.appendChild(btn);
+            tagWrap.appendChild(chipEl);
           });
         }
+        syncTagManageToggleButtons();
       }
 
       function renderDraftPhotoGrid(stage = 'before') {
@@ -5076,22 +5270,22 @@
         const wrap = document.getElementById('fpModalTagChips');
         if (!wrap) return;
         wrap.innerHTML = '';
-        const proj = getCurrentProject();
-        const allTags = getProjectAllTags(proj);
+        const allTags = getProjectAllTags();
         if (!Array.isArray(masterDB.tempFpModal.selectedTags)) masterDB.tempFpModal.selectedTags = [];
         allTags.forEach((tg) => {
           const isSel = masterDB.tempFpModal.selectedTags.includes(tg);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `tag-chip ${isSel ? 'active' : ''}`;
-          btn.textContent = `#${tg}`;
-          btn.addEventListener('click', () => {
-            if (isSel) masterDB.tempFpModal.selectedTags = masterDB.tempFpModal.selectedTags.filter((x) => x !== tg);
-            else masterDB.tempFpModal.selectedTags.push(tg);
-            renderFpModalTagChips();
+          const chipEl = createManagedTagChipEl(tg, {
+            isActive: isSel,
+            editable: true,
+            onSelect: () => {
+              if (isSel) masterDB.tempFpModal.selectedTags = masterDB.tempFpModal.selectedTags.filter((x) => x !== tg);
+              else masterDB.tempFpModal.selectedTags.push(tg);
+              renderFpModalTagChips();
+            }
           });
-          wrap.appendChild(btn);
+          wrap.appendChild(chipEl);
         });
+        syncTagManageToggleButtons();
       }
 
       function renderFpModalPreviewGrid() {
@@ -5313,27 +5507,29 @@
           }
         }
 
-        // 3. Shared Custom Tag Multi-Select Chips
+        // 3. Shared Custom Tag Multi-Select Chips (with 3.A Manage Mode + preserves any legacy tags on this photo for 2.B)
         const tagWrap = document.getElementById('lbTagChips');
         if (tagWrap) {
           tagWrap.innerHTML = '';
-          const proj = getCurrentProject();
-          const allTags = getProjectAllTags(proj);
+          const poolTags = getProjectAllTags();
           const curTags = Array.isArray(targetInfo.tags) ? targetInfo.tags : [];
-          allTags.forEach((tg) => {
+          const displayTags = Array.from(new Set([...poolTags, ...curTags]));
+          displayTags.forEach((tg) => {
             const isSel = curTags.includes(tg);
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `tag-chip ${isSel ? 'active' : ''}`;
-            b.textContent = `#${tg}`;
-            b.addEventListener('click', async () => {
-              const nextTags = isSel ? curTags.filter((x) => x !== tg) : [...curTags, tg];
-              await targetInfo.apply({ tags: nextTags });
-              renderLightboxTagEditorUI(cur);
+            const inPool = poolTags.includes(tg);
+            const chipEl = createManagedTagChipEl(tg, {
+              isActive: isSel,
+              editable: inPool,
+              onSelect: async () => {
+                const nextTags = isSel ? curTags.filter((x) => x !== tg) : [...curTags, tg];
+                await targetInfo.apply({ tags: nextTags });
+                renderLightboxTagEditorUI(cur);
+              }
             });
-            tagWrap.appendChild(b);
+            tagWrap.appendChild(chipEl);
           });
         }
+        syncTagManageToggleButtons();
       }
 
       function renderLightboxCurrentSlide() {
@@ -5713,6 +5909,30 @@
           masterDB.draft.batchFloor = e.target.value.trim().toUpperCase();
           commitMasterDB();
           renderDraftBatchMetaChips();
+        });
+
+        ['btnToggleMainTagManage', 'btnToggleFpTagManage', 'btnToggleDraftTagManage', 'btnToggleLbTagManage'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('click', () => {
+            masterDB.tagManageOpen = !masterDB.tagManageOpen;
+            refreshAllTagZones();
+          });
+        });
+
+        const handleMainAddTag = async () => {
+          const inp = document.getElementById('mainNewTagInput');
+          const added = addCustomTagGlobal(inp.value);
+          if (!added) return;
+          inp.value = '';
+          await commitMasterDB(true);
+          refreshAllTagZones();
+          showToast(`✔ 已新增共用標籤 #${added}`);
+        };
+        document.getElementById('btnMainAddTag').addEventListener('click', handleMainAddTag);
+        document.getElementById('mainNewTagInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleMainAddTag();
+          }
         });
 
         document.getElementById('btnDraftAddTag').addEventListener('click', () => {
@@ -6105,7 +6325,7 @@
         const saved = dbRec.payload;
         masterDB.projects = saved.projects;
         if (saved.currentProjectId) masterDB.currentProjectId = saved.currentProjectId;
-        if (Array.isArray(saved.customTags) && saved.customTags.length > 0) {
+        if (Array.isArray(saved.customTags)) {
           masterDB.customTags = saved.customTags;
         }
         renderAll();
@@ -6154,7 +6374,7 @@
           if (savedMaster.activePhraseGroupId) {
             masterDB.activePhraseGroupId = savedMaster.activePhraseGroupId;
           }
-          if (Array.isArray(savedMaster.customTags) && savedMaster.customTags.length > 0) {
+          if (Array.isArray(savedMaster.customTags)) {
             masterDB.customTags = savedMaster.customTags;
           }
           if (savedMaster.draft) {
