@@ -287,15 +287,43 @@
       border-radius: var(--radius-md);
       padding: 10px 12px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 8px;
+      grid-template-columns: 1fr;
+      gap: 10px;
       align-items: end;
+    }
+
+    @media (min-width: 640px) {
+      .project-strip {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .project-strip {
+        grid-template-columns: minmax(190px, 1.25fr) minmax(175px, 1.15fr) minmax(295px, 1.5fr) minmax(135px, 0.75fr);
+      }
+    }
+
+    .proj-date-range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 5px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .proj-date-range-row .pm-input {
+      min-width: 0;
+      width: 100%;
+      padding-left: 6px;
+      padding-right: 4px;
     }
 
     .field-group {
       display: flex;
       flex-direction: column;
       gap: 3px;
+      min-width: 0;
     }
 
     .field-label {
@@ -2012,9 +2040,9 @@
           </div>
           <div class="field-group">
             <label class="field-label">預計開工日 ～ 預計完工日</label>
-            <div style="display:flex;gap:4px;align-items:center;">
+            <div class="proj-date-range-row">
               <input type="date" id="inlineProjStart" class="pm-input" />
-              <span style="color:var(--text-muted);">~</span>
+              <span style="color:var(--text-muted);font-weight:700;">~</span>
               <input type="date" id="inlineProjEnd" class="pm-input" />
             </div>
           </div>
