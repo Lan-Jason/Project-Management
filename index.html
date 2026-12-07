@@ -201,6 +201,8 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .brand-badge {
@@ -232,9 +234,34 @@
 
     .project-select-top {
       width: auto;
-      min-width: 180px;
-      max-width: 280px;
+      min-width: 140px;
+      max-width: 260px;
       font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 6px 8px;
+        gap: 6px;
+        max-height: 38dvh;
+        overflow-y: auto;
+      }
+      .topbar-left, .topbar-right {
+        gap: 5px;
+      }
+      .topbar .btn-sm {
+        padding: 4px 7px;
+        font-size: 11.5px;
+      }
+      .project-select-top {
+        min-width: 120px;
+        flex: 1 1 130px;
+        max-width: 100%;
+      }
+      .autosave-pill {
+        font-size: 10.5px;
+        padding: 2px 7px;
+      }
     }
 
     .autosave-pill {
@@ -339,7 +366,13 @@
       gap: 8px;
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 1080px) {
+      .category-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
       .category-bar {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -352,24 +385,33 @@
       background: var(--bg-panel);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 9px 10px;
+      padding: 8px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text-sub);
       transition: all 0.15s ease;
     }
 
+    .cat-tab > span:first-child {
+      min-width: 0;
+      white-space: nowrap;
+    }
+
     .cat-tab .cat-count {
-      font-size: 11.5px;
-      padding: 1px 8px;
+      font-size: 11px;
+      padding: 1px 7px;
       border-radius: 999px;
       background: var(--bg-panel-2);
       border: 1px solid var(--border-light);
       color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .cat-tab[data-cat="all"].active {
@@ -469,7 +511,13 @@
     @media (max-height: 540px) and (orientation: landscape) {
       .topbar {
         padding: 4px 10px;
-        gap: 6px;
+        gap: 5px;
+        max-height: 34dvh;
+        overflow-y: auto;
+      }
+      .topbar .btn-sm {
+        padding: 3px 7px;
+        font-size: 11px;
       }
       .workspace-container {
         padding: 8px 10px 20px;
@@ -615,6 +663,18 @@
       font-size: 9.5px;
       font-weight: 800;
       color: var(--accent-bright);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 440px) {
+      .cal-cell {
+        min-height: 58px;
+        padding: 3px 2px;
+      }
+      .cal-today-tag {
+        display: none;
+      }
     }
 
     .cal-cell-items {
@@ -859,7 +919,7 @@
 
     .type-toggle-group {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -887,8 +947,12 @@
 
     .form-row-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .form-row-2 > * {
+      min-width: 0;
     }
 
     @media (max-width: 520px) {
@@ -1097,6 +1161,7 @@
     .lightbox-stage {
       position: relative;
       width: 100%;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1129,6 +1194,7 @@
 
     .lightbox-meta-bar {
       width: 100%;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1140,6 +1206,7 @@
 
     .lightbox-tag-editor {
       width: 100%;
+      flex-shrink: 0;
       background: var(--bg-panel);
       border: 1px solid var(--border-light);
       border-radius: 10px;
@@ -1147,6 +1214,10 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    #lightboxThumbStrip {
+      flex-shrink: 0;
     }
 
     .lightbox-nav-btn {
@@ -1399,7 +1470,7 @@
 
     .record-photos {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 210px));
+      grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 210px));
       gap: 8px;
     }
 
@@ -1459,7 +1530,7 @@
     /* ==================== 10. Floorplan Library Cards ==================== */
     .floorplan-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
       gap: 10px;
       align-items: start;
     }
@@ -1499,6 +1570,10 @@
       position: absolute;
       top: 7px;
       left: 7px;
+      max-width: calc(48% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       background: rgba(15, 23, 42, 0.88);
       border: 1px solid #38bdf8;
       color: #7dd3fc;
@@ -1514,6 +1589,10 @@
       position: absolute;
       top: 7px;
       right: 7px;
+      max-width: calc(48% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.25);
       color: #ffffff;
@@ -1597,13 +1676,13 @@
       border-radius: var(--radius-lg);
       padding: 18px 10px;
       overflow-x: auto;
-      display: flex;
-      justify-content: center;
+      display: block;
     }
 
     .a4-paper {
       width: 210mm;
       min-height: 297mm;
+      margin: 0 auto;
       background: #ffffff;
       color: #0f172a;
       padding: 14mm 15mm;
@@ -1916,12 +1995,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .modal-title {
       font-size: 15px;
       font-weight: 800;
       margin: 0;
+      min-width: 0;
     }
 
     .modal-body {
@@ -2157,7 +2239,7 @@
                 <!-- Floorplan Library Zone (Shown when Category = 'floorplans' or 'all') -->
                 <div id="zoneFloorplans" class="hidden" style="margin-bottom:10px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-                    <span style="font-weight:800;font-size:13px;color:var(--purple-bright);">🗺️ 專門樓層 CAD 底圖庫（可貼標籤快速檢索，與畫布共用單一資料庫）</span>
+                    <span style="font-weight:800;font-size:13px;color:var(--purple-bright);">🗺️ 樓層 CAD 底圖區（專門儲存各樓層平面圖，供畫布「匯入 CAD」快速載入）</span>
                     <button type="button" id="btnOpenFpModalMain" class="btn-primary btn-xs">＋匯入樓層 CAD 底圖</button>
                   </div>
                   <div id="floorplanGrid" class="floorplan-grid"></div>
@@ -2533,9 +2615,9 @@
   <div id="lightboxModal" class="modal-backdrop hidden no-print">
     <div class="modal-card" style="max-width:940px;">
       <div class="modal-header">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1;">
-          <h3 id="lightboxTitle" class="modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">影像檢視</h3>
-          <span id="lightboxCounterBadge" class="badge badge-progress">1 / 1</span>
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+          <h3 id="lightboxTitle" class="modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;">影像檢視</h3>
+          <span id="lightboxCounterBadge" class="badge badge-progress" style="flex-shrink:0;">1 / 1</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button type="button" id="btnLightboxToggleTag" class="btn-primary btn-xs hidden" title="為目前預覽的照片貼上樓層或自定義標籤">🏷️ ＋貼標籤</button>
@@ -2560,7 +2642,7 @@
           </div>
           <div id="lbEditFloorRow" style="display:flex;flex-direction:column;gap:6px;">
             <div class="batch-meta-row">
-              <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">相片樓層：</span>
+              <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">樓層標籤：</span>
               <div id="lbFloorChips" class="batch-meta-row" style="flex:1;"></div>
               <button type="button" id="btnToggleLbFloorManage" class="btn-secondary btn-xs">⚙️ 管理樓層</button>
             </div>
@@ -3778,6 +3860,9 @@
         const floorWrap = document.getElementById('floorFilterChips');
         floorWrap.innerHTML = '';
         const allFloors = getProjectAllFloors(proj);
+        if (masterDB.floorFilter !== 'ALL' && !allFloors.includes(masterDB.floorFilter)) {
+          masterDB.floorFilter = 'ALL';
+        }
 
         const createFloorChip = (label, val) => {
           const btn = document.createElement('button');
@@ -4186,9 +4271,9 @@
           tradeSel.appendChild(opt);
         });
 
-        // Floorplan Zone Visibility
+        // Floorplan Zone Visibility (Option 1.A: Dedicated pure CAD floorplan storage tab only)
         const zoneFp = document.getElementById('zoneFloorplans');
-        if (cat === 'floorplans' || cat === 'all') {
+        if (cat === 'floorplans') {
           zoneFp.classList.remove('hidden');
           renderFloorplanCards();
         } else {
@@ -4309,7 +4394,6 @@
               : allImages)
             : allImages;
           let currentIdx = 0;
-          const relatedCount = proj.records.filter((r) => r.floorplanId === fp.id || parseFloorTokens(fp.floor).some((fl) => getRecordFloors(r).includes(fl))).length;
 
           const card = document.createElement('div');
           card.className = 'fp-card';
@@ -4347,12 +4431,11 @@
               <div class="fp-tags-row" data-role="fp-tags-row">${renderFpTagsHtml(images[0])}</div>
               ${miniStripHtml}
               <div style="font-size:11px;color:var(--text-muted);">
-                <span class="fp-active-label">${images[0]?.name || fp.name}</span> ｜ 關聯紀錄 ${relatedCount} 筆
+                <span class="fp-active-label">${images[0]?.name || fp.name}</span>
               </div>
               <div class="fp-actions">
-                <button type="button" class="btn-primary btn-sm" data-act="use-fp">＋此樓層紀錄</button>
                 <button type="button" class="btn-secondary btn-sm" data-act="edit-fp">＋圖/標籤(${allImages.length})</button>
-                <button type="button" class="btn-secondary btn-sm" data-act="open-cad">🎨 畫布</button>
+                <button type="button" class="btn-primary btn-sm" data-act="open-cad">🎨 畫布</button>
                 <button type="button" class="btn-danger btn-sm" data-act="del-fp">✕</button>
               </div>
             </div>
@@ -4419,12 +4502,6 @@
               target: { kind: 'fpImage', fpId: fp.id, imgId: im.id }
             }));
             openLightboxGallery(galleryItems, currentIdx);
-          });
-
-          // "+此樓層紀錄": open Record Dialog Modal with this floorplan's floor & ID
-          card.querySelector('[data-act="use-fp"]').addEventListener('click', () => {
-            openRecordDialogModal({ fromFloorplan: fp, type: 'progress' });
-            showToast(`已開啟「${fp.floor}」樓層紀錄新增對話框`);
           });
 
           card.querySelector('[data-act="edit-fp"]').addEventListener('click', () => openFloorplanModal(fp));
@@ -5561,6 +5638,82 @@
         });
       }
 
+      // Option 2.A: Recalculate record floor summary cleanly from its photos so stale floors are removed
+      function syncRecordFloorFromPhotos(rec, prevPhotoFloor, nextPhotoFloor) {
+        if (!rec) return;
+        const allPhotos = [
+          ...(Array.isArray(rec.beforePhotos) ? rec.beforePhotos : []),
+          ...(Array.isArray(rec.afterPhotos) ? rec.afterPhotos : [])
+        ];
+        const photoFloors = [];
+        allPhotos.forEach((p) => {
+          const fl = String(normalizePhotoItem(p).floor || '').trim().toUpperCase();
+          if (fl && !photoFloors.includes(fl)) photoFloors.push(fl);
+        });
+        if (photoFloors.length > 0) {
+          rec.floor = photoFloors.join('、');
+        } else {
+          const prevNorm = String(prevPhotoFloor || '').trim().toUpperCase();
+          const nextNorm = String(nextPhotoFloor || '').trim().toUpperCase();
+          if (prevNorm && !nextNorm) {
+            const remaining = parseFloorTokens(rec.floor).filter((x) => x !== prevNorm);
+            rec.floor = remaining.join('、');
+          }
+        }
+      }
+
+      // Option 1.A: Move / regroup a CAD image to its new floor group in proj.floorplans
+      function reassignCadImageFloor(proj, fp, im, nextFloorRaw) {
+        const normFloor = String(nextFloorRaw || '').trim().toUpperCase();
+        if (!proj || !fp || !im || !normFloor) return fp;
+        const oldFloor = String(fp.floor || '').trim().toUpperCase();
+        im.floor = normFloor;
+
+        if (normFloor === oldFloor) {
+          fp.floor = normFloor;
+          return fp;
+        }
+
+        const existingDest = proj.floorplans.find(
+          (f) => f.id !== fp.id && String(f.floor || '').trim().toUpperCase() === normFloor
+        );
+
+        if (existingDest) {
+          fp.images = (fp.images || []).filter((x) => x.id !== im.id);
+          if (!Array.isArray(existingDest.images)) existingDest.images = [];
+          if (!existingDest.images.some((x) => x.id === im.id)) {
+            existingDest.images.push(im);
+          }
+          if (Array.isArray(im.tags) && im.tags.length > 0) {
+            existingDest.tags = Array.from(new Set([...(existingDest.tags || []), ...im.tags]));
+          }
+          if (fp.images.length === 0) {
+            proj.floorplans = proj.floorplans.filter((f) => f.id !== fp.id);
+          }
+          return existingDest;
+        }
+
+        if ((fp.images || []).length <= 1) {
+          fp.floor = normFloor;
+          if (!fp.name || fp.name === `${oldFloor} CAD 底圖`) {
+            fp.name = `${normFloor} CAD 底圖`;
+          }
+          return fp;
+        }
+
+        fp.images = fp.images.filter((x) => x.id !== im.id);
+        const newFp = {
+          id: genId('fp'),
+          floor: normFloor,
+          name: `${normFloor} CAD 底圖`,
+          tags: Array.isArray(im.tags) ? [...im.tags] : [],
+          images: [im],
+          createdAt: Date.now()
+        };
+        proj.floorplans.push(newFp);
+        return newFp;
+      }
+
       function resolveLightboxTargetData(cur) {
         if (!cur || !cur.target) return null;
         const t = cur.target;
@@ -5575,16 +5728,15 @@
           return {
             canEditName: false,
             canEditFloor: true,
+            requireFloor: false,
             name: '',
             floor: photoObj.floor || '',
             tags: Array.isArray(photoObj.tags) ? photoObj.tags : [],
             apply: async ({ floor, tags }) => {
               if (floor !== undefined) {
+                const prevFloor = photoObj.floor || '';
                 photoObj.floor = String(floor).trim().toUpperCase();
-                if (photoObj.floor) {
-                  const merged = Array.from(new Set([...parseFloorTokens(rec.floor), photoObj.floor]));
-                  rec.floor = merged.join('、');
-                }
+                syncRecordFloorFromPhotos(rec, prevFloor, photoObj.floor);
               }
               if (Array.isArray(tags)) photoObj.tags = [...tags];
               cur.floor = photoObj.floor;
@@ -5602,22 +5754,35 @@
           if (!fp || !im) return null;
           return {
             canEditName: true,
-            canEditFloor: false,
+            canEditFloor: true,
+            requireFloor: true,
             name: im.name || fp.name || '',
             floor: im.floor || fp.floor || '',
             tags: Array.isArray(im.tags) ? im.tags : [],
-            apply: async ({ name, tags }) => {
+            apply: async ({ name, floor, tags }) => {
+              let activeFp = fp;
               if (name !== undefined && name.trim()) im.name = name.trim();
+              if (floor !== undefined) {
+                const normFloor = String(floor).trim().toUpperCase();
+                if (normFloor) {
+                  activeFp = reassignCadImageFloor(proj, fp, im, normFloor);
+                  t.fpId = activeFp.id;
+                }
+              }
               if (Array.isArray(tags)) {
                 im.tags = [...tags];
-                fp.tags = Array.from(new Set([...(fp.tags || []), ...tags]));
+                activeFp.tags = Array.from(new Set([...(activeFp.tags || []), ...tags]));
               }
               cur.name = im.name;
+              cur.floor = im.floor || activeFp.floor || '';
               cur.tags = [...(im.tags || [])];
-              cur.caption = `${fp.floor} - ${im.name || fp.name}`;
+              cur.caption = `${cur.floor} - ${im.name || activeFp.name}`;
+              const titleEl = document.getElementById('lightboxTitle');
+              if (titleEl) titleEl.textContent = cur.caption;
               await commitMasterDB(true);
               renderVisualCalendarAndFloorChips();
               renderFloorplanCards();
+              renderCategoryCountsAndVisibility();
             }
           };
         }
@@ -5629,6 +5794,7 @@
           return {
             canEditName: false,
             canEditFloor: true,
+            requireFloor: false,
             name: '',
             floor: photoObj.floor || '',
             tags: Array.isArray(photoObj.tags) ? photoObj.tags : [],
@@ -5648,16 +5814,39 @@
           if (!im) return null;
           return {
             canEditName: true,
-            canEditFloor: false,
+            canEditFloor: true,
+            requireFloor: true,
             name: im.name || '',
-            floor: im.floor || document.getElementById('fpFloorInput')?.value || '',
+            floor: im.floor || (document.getElementById('fpFloorInput')?.value || '').trim().toUpperCase(),
             tags: Array.isArray(im.tags) ? im.tags : [],
-            apply: async ({ name, tags }) => {
+            apply: async ({ name, floor, tags }) => {
               if (name !== undefined && name.trim()) im.name = name.trim();
+              if (floor !== undefined) {
+                const normFloor = String(floor).trim().toUpperCase();
+                if (normFloor) {
+                  im.floor = normFloor;
+                  im._customFloorEdited = true;
+                  const allTempFloors = Array.from(
+                    new Set(
+                      masterDB.tempFpModal.images
+                        .map((x) => String(x.floor || '').trim().toUpperCase())
+                        .filter(Boolean)
+                    )
+                  );
+                  if (allTempFloors.length === 1 && masterDB.tempFpModal.images.every((x) => x.floor)) {
+                    const fpInp = document.getElementById('fpFloorInput');
+                    if (fpInp) fpInp.value = normFloor;
+                    masterDB.tempFpModal.floor = normFloor;
+                  }
+                }
+              }
               if (Array.isArray(tags)) im.tags = [...tags];
               cur.name = im.name;
+              cur.floor = im.floor || (document.getElementById('fpFloorInput')?.value || '').trim().toUpperCase();
               cur.tags = [...(im.tags || [])];
-              cur.caption = `${im.name || 'CAD 底圖'}`;
+              cur.caption = `${cur.floor ? `${cur.floor} - ` : ''}${im.name || 'CAD 底圖'}`;
+              const titleEl = document.getElementById('lightboxTitle');
+              if (titleEl) titleEl.textContent = cur.caption;
               renderFpModalTagChips();
               renderFpModalPreviewGrid();
             }
@@ -5741,9 +5930,18 @@
               isActive: activeFl === fl,
               editable: poolFloors.includes(fl),
               onSelect: async () => {
+                if (activeFl === fl && targetInfo.requireFloor) {
+                  showToast('CAD 底圖須保留一個樓層，請直接點選要切換的新樓層');
+                  return;
+                }
                 const nextFl = activeFl === fl ? '' : fl;
                 await targetInfo.apply({ floor: nextFl });
                 renderLightboxTagEditorUI(cur);
+                if (nextFl) {
+                  showToast(targetInfo.requireFloor ? `✔ 已將此 CAD 底圖歸類至 ${nextFl}` : `✔ 已更新樓層標籤為 ${nextFl}`);
+                } else {
+                  showToast('✔ 已清除此張相片的樓層標籤');
+                }
               }
             });
             floorWrap.appendChild(chipEl);
@@ -6444,52 +6642,79 @@
         document.getElementById('btnSaveFpModal').addEventListener('click', async () => {
           const proj = getCurrentProject();
           if (!proj) return;
-          const floor = document.getElementById('fpFloorInput').value.trim() || '1F';
-          const name = document.getElementById('fpNameInput').value.trim() || `${floor} CAD 底圖`;
+          const defaultFloor = (document.getElementById('fpFloorInput').value.trim() || '1F').toUpperCase();
+          const name = document.getElementById('fpNameInput').value.trim() || `${defaultFloor} CAD 底圖`;
           const selectedTags = Array.isArray(masterDB.tempFpModal.selectedTags) ? [...masterDB.tempFpModal.selectedTags] : [];
 
-          let targetFp = masterDB.tempFpModal.editingFloorplanId
+          const editingFp = masterDB.tempFpModal.editingFloorplanId
             ? proj.floorplans.find((f) => f.id === masterDB.tempFpModal.editingFloorplanId)
-            : proj.floorplans.find((f) => (f.floor || '').toUpperCase() === floor.toUpperCase());
+            : null;
 
-          let finalImages = masterDB.tempFpModal.images.map((im) => ({
-            ...im,
-            floor,
-            tags: Array.isArray(im.tags) && im.tags.length > 0 ? im.tags : [...selectedTags],
-            updatedAt: im.updatedAt || Date.now()
-          }));
-          if (finalImages.length === 0 && (!targetFp || masterDB.tempFpModal.editingFloorplanId)) {
+          const preparedImages = masterDB.tempFpModal.images.map((im) => {
+            const imgFloor = (im._customFloorEdited && im.floor && im.floor.trim())
+              ? im.floor.trim().toUpperCase()
+              : defaultFloor;
+            const { _customFloorEdited, ...cleanIm } = im;
+            return {
+              ...cleanIm,
+              floor: imgFloor,
+              tags: Array.isArray(cleanIm.tags) && cleanIm.tags.length > 0 ? cleanIm.tags : [...selectedTags],
+              updatedAt: cleanIm.updatedAt || Date.now()
+            };
+          });
+
+          if (preparedImages.length === 0) {
             alert('請先選擇至少一張 CAD 底圖圖檔');
             return;
           }
 
-          if (!masterDB.tempFpModal.editingFloorplanId && targetFp) {
-            finalImages = [...(targetFp.images || []), ...finalImages];
+          // Group images by their effective floor (supports per-image floor edits done in Lightbox)
+          const byFloor = new Map();
+          preparedImages.forEach((im) => {
+            if (!byFloor.has(im.floor)) byFloor.set(im.floor, []);
+            byFloor.get(im.floor).push(im);
+          });
+
+          const savedFloors = [];
+          if (editingFp) {
+            const primaryImages = byFloor.get(defaultFloor) || [];
+            if (primaryImages.length > 0) {
+              editingFp.floor = defaultFloor;
+              editingFp.name = name;
+              editingFp.tags = Array.from(new Set([...(editingFp.tags || []), ...selectedTags, ...primaryImages.flatMap((x) => x.tags || [])]));
+              editingFp.images = primaryImages;
+              savedFloors.push(defaultFloor);
+              byFloor.delete(defaultFloor);
+            } else {
+              // All images were moved to other floor(s)
+              proj.floorplans = proj.floorplans.filter((f) => f.id !== editingFp.id);
+            }
           }
 
-          const fpId = targetFp ? targetFp.id : genId('fp');
-          const fpName = (!masterDB.tempFpModal.editingFloorplanId && targetFp) ? targetFp.name : name;
-
-          if (targetFp) {
-            targetFp.floor = floor;
-            targetFp.name = fpName;
-            targetFp.tags = Array.from(new Set([...(targetFp.tags || []), ...selectedTags]));
-            targetFp.images = finalImages;
-          } else {
-            proj.floorplans.push({
-              id: fpId,
-              floor,
-              name: fpName,
-              tags: selectedTags,
-              images: finalImages,
-              createdAt: Date.now()
-            });
-          }
+          byFloor.forEach((imgs, fl) => {
+            let destFp = proj.floorplans.find((f) => String(f.floor || '').trim().toUpperCase() === fl);
+            const imgTags = imgs.flatMap((x) => x.tags || []);
+            if (destFp) {
+              destFp.floor = fl;
+              destFp.tags = Array.from(new Set([...(destFp.tags || []), ...selectedTags, ...imgTags]));
+              destFp.images = [...(destFp.images || []), ...imgs];
+            } else {
+              proj.floorplans.push({
+                id: genId('fp'),
+                floor: fl,
+                name: fl === defaultFloor ? name : `${fl} CAD 底圖`,
+                tags: Array.from(new Set([...selectedTags, ...imgTags])),
+                images: imgs,
+                createdAt: Date.now()
+              });
+            }
+            savedFloors.push(fl);
+          });
 
           document.getElementById('floorplanModal').classList.add('hidden');
           await commitMasterDB(true);
           renderAll();
-          showToast(`✔ 已儲存「${floor}」專門 CAD 底圖至共用資料庫（畫布可立即調用）`);
+          showToast(`✔ 已儲存「${savedFloors.join('、')}」專門 CAD 底圖至共用資料庫（畫布可立即調用）`);
         });
 
         // Lightbox (Prev / Next Button, +Tag Editor, Call Canvas Editor, Keyboard Arrow Keys & Touch Swipe Navigation)
@@ -6602,15 +6827,6 @@
             await info.apply({ name: e.target.value });
             document.getElementById('lightboxTitle').textContent = cur.caption || '影像檢視';
             showToast('✔ 已更新圖面名稱');
-          }
-        });
-        document.getElementById('lbFloorInput').addEventListener('change', async (e) => {
-          const cur = (masterDB.lightbox.items || [])[masterDB.lightbox.index];
-          const info = resolveLightboxTargetData(cur);
-          if (info && info.canEditFloor) {
-            await info.apply({ floor: e.target.value });
-            renderLightboxTagEditorUI(cur);
-            showToast('✔ 已更新相片樓層');
           }
         });
         const handleLightboxAddTag = async () => {
