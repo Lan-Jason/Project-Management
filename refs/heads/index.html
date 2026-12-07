@@ -2101,16 +2101,6 @@
                     <button type="button" id="btnMainAddTag" class="btn-primary btn-xs">＋新增標籤</button>
                   </div>
                 </div>
-
-                <!-- Quick Action Trigger Buttons for Record Dialog Modal -->
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
-                  <button type="button" id="btnCalAddProgress" class="btn-primary" style="padding:9px 10px;font-size:13px;">
-                    🔵 ＋增加施工進度
-                  </button>
-                  <button type="button" id="btnCalAddIssue" class="btn-danger" style="background:#e11d48;color:#ffffff;border-color:#fb7185;padding:9px 10px;font-size:13px;">
-                    🔴 ＋問題／缺失紀錄
-                  </button>
-                </div>
               </div>
             </div>
 
@@ -2124,8 +2114,6 @@
               <div class="panel-header">
                 <h2 class="panel-title" id="rightZoneTitle">📋 全部紀錄總覽</h2>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                  <button type="button" id="btnZoneAddProgress" class="btn-primary btn-xs">🔵 ＋增加施工進度</button>
-                  <button type="button" id="btnZoneAddIssue" class="btn-danger btn-xs" style="background:#e11d48;color:#fff;border-color:#fb7185;">🔴 ＋問題／缺失紀錄</button>
                   <label id="issueOnlyOpenWrap" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--danger-bright);cursor:pointer;">
                     <input type="checkbox" id="filterOnlyOpen" />
                     <span>僅顯示待處理缺失</span>
@@ -5998,12 +5986,8 @@
         });
         document.getElementById('filterKeyword').addEventListener('input', renderRightCategorizedZone);
 
-        ['btnTopAddProgress', 'btnCalAddProgress', 'btnZoneAddProgress'].forEach((id) => {
-          document.getElementById(id)?.addEventListener('click', () => openRecordDialogModal({ type: 'progress' }));
-        });
-        ['btnTopAddIssue', 'btnCalAddIssue', 'btnZoneAddIssue'].forEach((id) => {
-          document.getElementById(id)?.addEventListener('click', () => openRecordDialogModal({ type: 'issue' }));
-        });
+        document.getElementById('btnTopAddProgress')?.addEventListener('click', () => openRecordDialogModal({ type: 'progress' }));
+        document.getElementById('btnTopAddIssue')?.addEventListener('click', () => openRecordDialogModal({ type: 'issue' }));
 
         document.getElementById('btnCloseRecordModal').addEventListener('click', closeRecordDialogModal);
         document.getElementById('recordModal').addEventListener('click', (e) => {
