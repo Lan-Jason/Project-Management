@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地專案與缺失日曆管理系統 v3.0</title>
+  <title>工地專案與缺失日曆管理系統 v3.30</title>
   <style>
     /* ==================== 1. Design Tokens (Dark & Light Themes) ==================== */
     :root {
@@ -214,6 +214,27 @@
       color: var(--accent-bright);
       margin-right: 4px;
       white-space: nowrap;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.35;
+    }
+    body.theme-light .version-badge {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
     }
 
     .pm-select, .pm-input, .pm-textarea {
@@ -1081,22 +1102,28 @@
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.25);
       color: #ffffff;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 900;
       padding: 0;
       z-index: 5;
+      user-select: none;
+      -webkit-user-select: none;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     .carousel-nav-btn:hover {
       background: var(--accent);
       border-color: var(--accent-bright);
+    }
+
+    button.carousel-nav-btn:active:not(:disabled) {
+      transform: translateY(-50%) scale(0.94);
     }
 
     .carousel-nav-btn.prev {
@@ -1234,11 +1261,17 @@
       font-weight: 900;
       padding: 0;
       z-index: 10;
+      user-select: none;
+      -webkit-user-select: none;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
     }
 
     .lightbox-nav-btn:hover {
       background: var(--accent);
+    }
+
+    button.lightbox-nav-btn:active:not(:disabled) {
+      transform: translateY(-50%) scale(0.94);
     }
 
     .lightbox-nav-btn.prev {
@@ -2074,6 +2107,7 @@
         <span class="brand-badge">
           <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span>工地專案與缺失日曆</span>
+          <span id="appVersionBadge" class="version-badge" title="軟體版本">v3.30</span>
         </span>
         <select id="projectSelect" class="pm-select project-select-top" title="切換工程專案"></select>
         <button id="btnNewProject" class="btn-primary btn-sm" title="建立新專案">＋新專案</button>
@@ -2686,6 +2720,7 @@
        *   This completely eliminates Blob/ObjectURL serialization bugs and guarantees
        *   100% photo preservation on page refresh and JSON export/import.
        * ============================================================================ */
+      const APP_VERSION = 'v3.30';
       const UNIFIED_DB_NAME = 'UnifiedEngineeringDB_v3';
       const UNIFIED_STORE = 'unified_store';
       const UNIFIED_KEY = 'MASTER_DATABASE';
@@ -4456,8 +4491,10 @@
             if (tagsRowEl) tagsRowEl.innerHTML = renderFpTagsHtml(images[currentIdx]);
             miniEls.forEach((el, i) => el.classList.toggle('active', i === currentIdx));
             const activeMini = miniEls[currentIdx];
-            if (activeMini && typeof activeMini.scrollIntoView === 'function') {
-              activeMini.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            if (activeMini && activeMini.parentElement) {
+              const strip = activeMini.parentElement;
+              const targetLeft = activeMini.offsetLeft - (strip.clientWidth - activeMini.clientWidth) / 2;
+              strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
             }
           };
 
@@ -4700,8 +4737,10 @@
             if (counterEl) counterEl.textContent = `${currentPhotoIdx + 1} / ${activeGallery.length}`;
             thumbEls.forEach((el, i) => el.classList.toggle('active', i === currentPhotoIdx));
             const activeThumb = thumbEls[currentPhotoIdx];
-            if (activeThumb && typeof activeThumb.scrollIntoView === 'function') {
-              activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            if (activeThumb && activeThumb.parentElement) {
+              const strip = activeThumb.parentElement;
+              const targetLeft = activeThumb.offsetLeft - (strip.clientWidth - activeThumb.clientWidth) / 2;
+              strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
             }
           };
 
