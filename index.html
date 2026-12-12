@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地專案與缺失日曆管理系統 v3.30</title>
+  <title>工地專案與缺失日曆管理系統 v3.31</title>
   <style>
     /* ==================== 1. Design Tokens (Dark & Light Themes) ==================== */
     :root {
@@ -883,6 +883,75 @@
       flex-wrap: wrap;
     }
 
+    .trade-manage-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trade-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+
+    .trade-manage-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .trade-manage-item.active {
+      border-color: var(--accent-bright);
+      background: rgba(2, 132, 199, 0.14);
+    }
+
+    .trade-manage-name {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 2px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .trade-act-btn {
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .trade-act-btn:hover:not(:disabled) {
+      border-color: var(--accent-bright);
+      color: var(--text-main);
+    }
+
+    .trade-act-btn.del:hover:not(:disabled) {
+      border-color: var(--danger-bright);
+      color: var(--danger-bright);
+      background: rgba(225, 29, 72, 0.14);
+    }
+
     .thumb-meta-pill {
       position: absolute;
       left: 2px;
@@ -970,6 +1039,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+      align-items: end;
     }
 
     .form-row-2 > * {
@@ -2047,6 +2117,10 @@
       gap: 10px;
     }
 
+    .modal-body > * {
+      flex-shrink: 0;
+    }
+
     .modal-footer {
       padding: 10px 16px;
       background: var(--bg-panel-2);
@@ -2107,7 +2181,7 @@
         <span class="brand-badge">
           <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span>工地專案與缺失日曆</span>
-          <span id="appVersionBadge" class="version-badge" title="軟體版本">v3.30</span>
+          <span id="appVersionBadge" class="version-badge" title="軟體版本">v3.31</span>
         </span>
         <select id="projectSelect" class="pm-select project-select-top" title="切換工程專案"></select>
         <button id="btnNewProject" class="btn-primary btn-sm" title="建立新專案">＋新專案</button>
@@ -2482,20 +2556,21 @@
             <input type="date" id="recDateInput" class="pm-input" />
           </div>
           <div class="field-group">
-            <label class="field-label">工種分類 *</label>
-            <select id="recTradeSelect" class="pm-select">
-              <option value="基礎燈具安裝">基礎燈具安裝</option>
-              <option value="進口燈具安裝">進口燈具安裝</option>
-              <option value="水電工程">水電工程</option>
-              <option value="木作工程">木作工程</option>
-              <option value="泥作工程">泥作工程</option>
-              <option value="油漆工程">油漆工程</option>
-              <option value="空調工程">空調工程</option>
-              <option value="輕隔間/天花">輕隔間/天花</option>
-              <option value="門窗鐵件">門窗鐵件</option>
-              <option value="弱電消防">弱電消防</option>
-              <option value="其他工種">其他工種</option>
-            </select>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <label class="field-label">工種分類 *</label>
+              <button type="button" id="btnToggleRecTradeManage" class="btn-secondary btn-xs" title="自訂工種名稱與調整顯示順序（與畫布同步）">⚙️ 管理工種</button>
+            </div>
+            <select id="recTradeSelect" class="pm-select"></select>
+          </div>
+        </div>
+
+        <!-- Collapsible Shared Custom Trade Manager (Rename, Reorder, Add, Delete — Synced with CAD Canvas) -->
+        <div id="recTradeManageBox" class="trade-manage-box hidden">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;">⚙️ 自訂工種名稱與排序（點 ↑↓ 調整順序、✏️ 改名、✕ 刪除，與畫布共用同步，不影響歷史舊紀錄）</div>
+          <div id="recTradeManageList" class="trade-manage-list"></div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input type="text" id="recNewTradeInput" class="pm-input" style="flex:1;padding:4px 8px;font-size:12px;" placeholder="輸入新工種名稱..." />
+            <button type="button" id="btnRecAddTrade" class="btn-primary btn-xs">＋新增工種</button>
           </div>
         </div>
 
@@ -2720,7 +2795,7 @@
        *   This completely eliminates Blob/ObjectURL serialization bugs and guarantees
        *   100% photo preservation on page refresh and JSON export/import.
        * ============================================================================ */
-      const APP_VERSION = 'v3.30';
+      const APP_VERSION = 'v3.31';
       const UNIFIED_DB_NAME = 'UnifiedEngineeringDB_v3';
       const UNIFIED_STORE = 'unified_store';
       const UNIFIED_KEY = 'MASTER_DATABASE';
@@ -2745,6 +2820,10 @@
         '基礎燈具', '進口燈具', '水電管線', '天花板', '燈具配置圖', '平面配置圖', '變更版', '待複驗'
       ];
       const DEFAULT_CUSTOM_FLOORS = ['1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'];
+      const DEFAULT_CUSTOM_TRADES = [
+        '基礎燈具安裝', '進口燈具安裝', '水電工程', '木作工程', '泥作工程',
+        '油漆工程', '空調工程', '輕隔間/天花', '門窗鐵件', '弱電消防', '其他工種'
+      ];
 
       const DEFAULT_PHRASE_GROUPS = [
         {
@@ -3038,6 +3117,7 @@
               activePhraseGroupId: payload.activePhraseGroupId,
               customTags: payload.customTags,
               customFloors: payload.customFloors,
+              customTrades: payload.customTrades,
               draft: payload.draft
             }));
           } catch (_) {}
@@ -3107,8 +3187,10 @@
         phraseManageOpen: false,
         tagManageOpen: false,
         floorManageOpen: false,
+        tradeManageOpen: false,
         customTags: [...DEFAULT_CUSTOM_TAGS],
         customFloors: [...DEFAULT_CUSTOM_FLOORS],
+        customTrades: [...DEFAULT_CUSTOM_TRADES],
         calYear: new Date().getFullYear(),
         calMonth: new Date().getMonth(),
         draft: createEmptyDraft(todayISO()),
@@ -3143,6 +3225,7 @@
           activePhraseGroupId: masterDB.activePhraseGroupId,
           customTags: masterDB.customTags,
           customFloors: masterDB.customFloors,
+          customTrades: masterDB.customTrades,
           draft: masterDB.draft
         };
         if (immediate) {
@@ -3422,6 +3505,139 @@
       function ensureValidCustomFloors() {
         if (!Array.isArray(masterDB.customFloors)) {
           masterDB.customFloors = [...DEFAULT_CUSTOM_FLOORS];
+        }
+      }
+
+      function ensureValidCustomTrades() {
+        if (!Array.isArray(masterDB.customTrades)) {
+          masterDB.customTrades = [...DEFAULT_CUSTOM_TRADES];
+        }
+      }
+
+      function addCustomTradeGlobal(tradeStr) {
+        ensureValidCustomTrades();
+        const cleaned = String(tradeStr || '').trim();
+        if (!cleaned) return '';
+        if (!masterDB.customTrades.includes(cleaned)) {
+          masterDB.customTrades.push(cleaned);
+        }
+        return cleaned;
+      }
+
+      function renderRecTradeControls() {
+        ensureValidCustomTrades();
+        const sel = document.getElementById('recTradeSelect');
+        if (!sel) return;
+        const pool = masterDB.customTrades;
+        const curVal = masterDB.draft.trade || pool[0] || '基礎燈具安裝';
+        const displayTrades = curVal && !pool.includes(curVal) ? [...pool, curVal] : pool;
+
+        sel.innerHTML = '';
+        displayTrades.forEach((tr) => {
+          const opt = document.createElement('option');
+          opt.value = tr;
+          opt.textContent = tr;
+          if (tr === curVal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        masterDB.draft.trade = sel.value || curVal;
+
+        const isManage = Boolean(masterDB.tradeManageOpen);
+        const toggleBtn = document.getElementById('btnToggleRecTradeManage');
+        if (toggleBtn) {
+          toggleBtn.className = isManage ? 'btn-primary btn-xs' : 'btn-secondary btn-xs';
+          toggleBtn.textContent = isManage ? '✔ 完成管理' : '⚙️ 管理工種';
+        }
+        const box = document.getElementById('recTradeManageBox');
+        if (box) box.classList.toggle('hidden', !isManage);
+
+        const listEl = document.getElementById('recTradeManageList');
+        if (isManage && listEl) {
+          listEl.innerHTML = '';
+          pool.forEach((tr, idx) => {
+            const row = document.createElement('div');
+            row.className = `trade-manage-item ${tr === masterDB.draft.trade ? 'active' : ''}`;
+
+            const nameBtn = document.createElement('button');
+            nameBtn.type = 'button';
+            nameBtn.className = 'trade-manage-name';
+            nameBtn.textContent = tr;
+            nameBtn.addEventListener('click', () => {
+              masterDB.draft.trade = tr;
+              commitMasterDB();
+              renderRecTradeControls();
+            });
+            row.appendChild(nameBtn);
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'trade-act-btn';
+            upBtn.textContent = '↑';
+            upBtn.title = '上移';
+            upBtn.disabled = idx === 0;
+            upBtn.addEventListener('click', async () => {
+              if (idx <= 0) return;
+              [masterDB.customTrades[idx - 1], masterDB.customTrades[idx]] = [masterDB.customTrades[idx], masterDB.customTrades[idx - 1]];
+              await commitMasterDB(true);
+              renderRecTradeControls();
+            });
+            row.appendChild(upBtn);
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'trade-act-btn';
+            downBtn.textContent = '↓';
+            downBtn.title = '下移';
+            downBtn.disabled = idx === pool.length - 1;
+            downBtn.addEventListener('click', async () => {
+              if (idx >= pool.length - 1) return;
+              [masterDB.customTrades[idx], masterDB.customTrades[idx + 1]] = [masterDB.customTrades[idx + 1], masterDB.customTrades[idx]];
+              await commitMasterDB(true);
+              renderRecTradeControls();
+            });
+            row.appendChild(downBtn);
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'trade-act-btn';
+            editBtn.textContent = '✏️';
+            editBtn.title = '修改工種名稱';
+            editBtn.addEventListener('click', async () => {
+              const rawNew = prompt('編輯工種名稱（不影響歷史舊紀錄）：', tr);
+              if (!rawNew) return;
+              const newName = rawNew.trim();
+              if (!newName || newName === tr) return;
+              if (masterDB.customTrades.includes(newName)) {
+                masterDB.customTrades.splice(idx, 1);
+              } else {
+                masterDB.customTrades[idx] = newName;
+              }
+              if (masterDB.draft.trade === tr) masterDB.draft.trade = newName;
+              await commitMasterDB(true);
+              renderRecTradeControls();
+              showToast(`✔ 已更新工種名稱為「${newName}」`);
+            });
+            row.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'trade-act-btn del';
+            delBtn.textContent = '✕';
+            delBtn.title = '刪除此工種';
+            delBtn.addEventListener('click', async () => {
+              if (!confirm(`確定要從共用工種清單刪除「${tr}」嗎？（歷史舊紀錄不受影響）`)) return;
+              masterDB.customTrades = masterDB.customTrades.filter((x) => x !== tr);
+              if (masterDB.draft.trade === tr && !masterDB.draft.editingRecordId) {
+                masterDB.draft.trade = masterDB.customTrades[0] || '';
+              }
+              await commitMasterDB(true);
+              renderRecTradeControls();
+              showToast(`已刪除工種「${tr}」`);
+            });
+            row.appendChild(delBtn);
+
+            listEl.appendChild(row);
+          });
         }
       }
 
@@ -4071,7 +4287,7 @@
         };
 
         setValIfNotFocused('recDateInput', d.date || masterDB.selectedDate || todayISO());
-        setValIfNotFocused('recTradeSelect', d.trade || '基礎燈具安裝');
+        renderRecTradeControls();
         setValIfNotFocused('recFloorInput', d.floor || '');
         setValIfNotFocused('recSummaryInput', d.summary || '');
         setValIfNotFocused('recProgressStatusSelect', d.progressStatus || '施作中');
@@ -5389,6 +5605,7 @@
           phraseGroups: masterDB.phraseGroups,
           customTags: masterDB.customTags,
           customFloors: masterDB.customFloors,
+          customTrades: masterDB.customTrades,
           project: proj,
           allProjects: masterDB.projects
         };
@@ -5537,6 +5754,9 @@
           }
           if (Array.isArray(data.customFloors) && data.customFloors.length > 0) {
             data.customFloors.forEach((f) => addCustomFloorGlobal(f));
+          }
+          if (Array.isArray(data.customTrades) && data.customTrades.length > 0) {
+            masterDB.customTrades = [...data.customTrades];
           }
 
           if (Array.isArray(data.allProjects) && data.allProjects.length > 0) {
@@ -6361,6 +6581,27 @@
 
         bindDraftInput('recDateInput', 'date');
         bindDraftInput('recTradeSelect', 'trade');
+        document.getElementById('btnToggleRecTradeManage')?.addEventListener('click', () => {
+          masterDB.tradeManageOpen = !masterDB.tradeManageOpen;
+          renderRecTradeControls();
+        });
+        const handleRecAddTrade = async () => {
+          const inp = document.getElementById('recNewTradeInput');
+          const added = addCustomTradeGlobal(inp.value);
+          if (!added) return;
+          masterDB.draft.trade = added;
+          inp.value = '';
+          await commitMasterDB(true);
+          renderRecTradeControls();
+          showToast(`✔ 已新增共用工種「${added}」`);
+        };
+        document.getElementById('btnRecAddTrade')?.addEventListener('click', handleRecAddTrade);
+        document.getElementById('recNewTradeInput')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleRecAddTrade();
+          }
+        });
         bindDraftInput('recFloorInput', 'floor');
         bindDraftInput('recSummaryInput', 'summary');
         bindDraftInput('recProgressStatusSelect', 'progressStatus');
@@ -6989,6 +7230,9 @@
         if (Array.isArray(saved.customFloors)) {
           masterDB.customFloors = saved.customFloors;
         }
+        if (Array.isArray(saved.customTrades)) {
+          masterDB.customTrades = saved.customTrades;
+        }
         renderAll();
         if (!silent) showToast('🔄 已同步共用資料庫最新紀錄與 CAD 底圖', 2000);
       }
@@ -7040,6 +7284,9 @@
           }
           if (Array.isArray(savedMaster.customFloors)) {
             masterDB.customFloors = savedMaster.customFloors;
+          }
+          if (Array.isArray(savedMaster.customTrades)) {
+            masterDB.customTrades = savedMaster.customTrades;
           }
           if (savedMaster.draft) {
             masterDB.draft = { ...createEmptyDraft(masterDB.selectedDate), ...savedMaster.draft };
